@@ -228,7 +228,7 @@ const cups=(x,y,z,h)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(.062,.0
 const btn=(x,z)=>{[['#2e9e6a',.72],['#c8281c',.58]].forEach(a=>{const m=cyl(.035,.03,a[0],x,a[1],z);m.rotation.z=Math.PI/2})};
 /* 左側：杯塔、飲料機（調茶台本體見站點） */
 steel(L,-1.75,4.75,5.95,'+x');[[4.95,.6],[5.25,.5],[5.55,.62]].forEach(a=>cups(-2.05,.97,a[0],a[1]));cups(-2.4,.97,5.75,.45);box(.5,.62,.55,'#8f969a',-2.3,1.28,4.98);B(.52,.08,.57,'#c8281c',-2.3,1.63,4.98);btn(-1.74,5.3);
-steel(L,-1.75,1.0,2.18,'+x');box(.5,.5,.6,'#7f868a',-2.25,1.22,1.6);[1.4,1.6,1.8].forEach(z=>cyl(.07,.16,'#2b2f33',-2.2,1.55,z));cups(-1.95,.97,2.1,.35);
+steel(L,-1.75,1.0,2.18,'+x');cups(-2.4,.97,2.1,.35);
 /* 後吧台、層板、收納盒 */
 steel(L+.05,1.1,.17,.85,'z');box(3.65,.05,.3,'#d5d8d9',-.72,1.45,.32);B(3.65,.48,.012,'#c9ccce',-.72,1.19,.175);
 box(.75,.22,.45,'#cfd4d6',-1.3,1.08,.5);B(.68,.02,.38,'#8d9497',-1.3,1.195,.5);box(.6,.03,.4,'#9aa0a4',-.2,.98,.52);cyl(.11,.24,'#cfd3d6',.75,1.09,.45);cyl(.025,.3,'#9aa0a4',.2,1.12,.3);box(.02,.02,.2,'#9aa0a4',.2,1.27,.4);
@@ -265,14 +265,22 @@ art(.16,.1,x,y0+.36,z+.193,200,125,(c,w,h)=>{c.fillStyle=t[1];c.fillRect(0,0,w,h
 cyl(.016,.1,'#1f2326',x,y0+.11,z+.24,g).rotation.x=Math.PI/2;cyl(.03,.04,'#1f2326',x,y0+.11,z+.19,g).rotation.x=Math.PI/2;
 const hp=new THREE.Group();hp.position.set(x,y0+.13,z+.25);g.add(hp);box(.02,.06,.02,'#1f2326',0,.03,0,0,hp);hd.push(hp)});
 [[-1.02,.2],[-1.02,-.08]].forEach(a=>cyl(.06,.4,'#eef3f6',a[0],1.19,a[1],g));
-/* 瀝水台右側：冰塊存放槽（附冰勺），製冰由此舀取 */
-box(.3,.2,.3,'#cfd4d7',.96,1.09,.12,0,g);box(.26,.02,.26,'#8fd3f4',.96,1.18,.12,0,g);
-[[-.07,-.05,.3],[.03,-.07,.9],[.08,.0,.5],[-.04,.05,1.2],[.05,.07,.2],[-.08,.06,.7],[.0,.0,1.0]].forEach(a=>{const m=box(.045,.045,.045,'#e6f5ff',.96+a[0],1.2,.12+a[1],0,g);m.rotation.y=a[2]});
-art(.2,.07,.96,1.08,.272,200,70,(c,w,h)=>{c.fillStyle='#2b7fb8';c.fillRect(0,0,w,h);c.fillStyle='#fff';c.font='bold 46px sans-serif';c.fillText('冰塊',w/2,h/2+3)},g);
+/* 冰塊存放：冰在下方櫃子裡，檯面只留一個開口（冰槽），從上面舀取 */
+[[.96,.12-.16,.34,.02],[.96,.12+.16,.34,.02]].forEach(a=>box(a[2],.014,a[3],'#9aa0a4',a[0],.998,a[1],0,g));[.96-.16,.96+.16].forEach(x=>box(.02,.014,.3,'#9aa0a4',x,.998,.12,0,g));
+art(.3,.3,.96,.994,.12,150,150,(c,w,h)=>{c.fillStyle='#8cc6e3';c.fillRect(0,0,w,h);for(let i=0;i<46;i++){const x=(i*37)%130+4,y=(i*53)%130+4,v=i%3;c.fillStyle=['#f2fbff','#d6eefa','#bfe3f5'][v];c.fillRect(x,y,22,22);c.strokeStyle='#7fb8d6';c.strokeRect(x,y,22,22)}},g).rotation.x=-Math.PI/2;
+[[-.07,-.05,.3],[.04,-.07,.9],[.08,.02,.5],[-.04,.06,1.2],[.0,.0,1.0]].forEach(a=>{const m=box(.04,.03,.04,'#eaf7ff',.96+a[0],1.0,.12+a[1],0,g);m.rotation.y=a[2]});
+art(.22,.07,.9,.62,.432,200,64,(c,w,h)=>{c.fillStyle='#2b7fb8';c.fillRect(0,0,w,h);c.fillStyle='#fff';c.font='bold 40px sans-serif';c.fillText('冰塊櫃',w/2,h/2+3)},g);
 box(.12,.1,.04,'#2b2f33',1.07,1.33,-.1,0,g);STN.shaker.led=gsph(.04,'#555',1.07,1.35,-.075,g);
-/* 製作動畫用的杯子（3 個槽位，對應 S.sk） */
+/* 雪克杯搖搖機（調茶台旁，一次最多搖 2 杯） */
+box(.9,.025,.8,'#8b949a',1.65,.9775,0,0,g);
+box(.64,.8,.36,'#7f868a',1.9,1.36,-.26,0,g);box(.68,.06,.4,'#2b2f33',1.9,1.79,-.26,0,g);box(.68,.02,.4,'#c8281c',1.9,1.755,-.26,0,g);
+box(.52,.16,.02,'#2b2f33',1.9,1.64,-.075,0,g);art(.46,.07,1.9,1.68,-.063,300,46,(c,w,h)=>{c.fillStyle='#fff';c.font='bold 30px sans-serif';c.fillText('雪克杯搖搖機',w/2,h/2+2)},g);
+const XH=[1.75,2.05],CL=XH.map(xh=>{cyl(.065,.006,'#1f2326',xh,.993,0,g);box(.07,.06,.16,'#aab0b4',xh,1.46,-.02,0,g);
+const led=gsph(.016,'#4caf50',xh,1.6,-.06,g),cg=new THREE.Group();cg.position.set(xh,1.46,0);g.add(cg);cyl(.055,.05,'#1f2326',0,0,0,cg);cyl(.057,.012,'#c8281c',0,.032,0,cg);
+const rod=cyl(.01,1,'#9aa0a4',xh,1.46,0,g);rod.scale.y=.001;return{xh,cg,rod,led}});
+/* 製作動畫用的杯子（2 個槽位，對應 S.sk） */
 const LM=(c,o)=>new THREE.MeshLambertMaterial({color:c,transparent:true,opacity:o,depthWrite:false}),PO=[[.026,0,0],[0,.026,0],[-.026,0,0],[0,-.026,0],[.014,.01,1],[-.014,.01,1],[0,-.014,1],[.002,.016,1]];
-STN.shaker.an={bx,hd,last:performance.now(),sl:[-.5,0,.5].map(rx=>{const q=new THREE.Group();q.position.set(rx,0,.3);q.visible=false;g.add(q);
+STN.shaker.an={bx,hd,CL,last:performance.now(),sl:[-.3,.3].map(rx=>{const q=new THREE.Group();q.position.set(rx,0,.3);q.visible=false;g.add(q);
 const cup=new THREE.Mesh(new THREE.CylinderGeometry(.056,.043,.2,14,1,true),new THREE.MeshLambertMaterial({color:'#ffffff',transparent:true,opacity:.32,side:THREE.DoubleSide,depthWrite:false}));cup.position.y=1.091;cup.renderOrder=3;q.add(cup);
 const liq=new THREE.Mesh(new THREE.CylinderGeometry(.05,.042,1,14),LM('#b5471f',.85));liq.renderOrder=2;q.add(liq);
 const pl=PO.map(()=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.012,8,6),MAT('#2a1b14'));m.visible=false;q.add(m);return m});
@@ -286,16 +294,21 @@ STN.shaker.l.position.y=2.15;
 /* 調茶動畫：杯子滑到對應茶桶下接茶 → 倒牛奶／檸檬汁 → 加珍珠 → 加冰塊 → 滑回取餐位 */
 const TEAC=['#b5471f','#d9b23a'],_c1=new THREE.Color(),_c2=new THREE.Color(),ez=u=>u*u*(3-2*u),cl01=v=>Math.max(0,Math.min(1,v));
 function shakerAnim(){const A=STN.shaker.an;if(!A)return;const t0=performance.now(),dt=Math.min(.1,(t0-A.last)/1000);A.last=t0;
-const sk=(S&&mode==='play'&&S.sk)?S.sk:[],T=3*(1-.15*((S&&S.up&&S.up.spd)||0)),pour=[0,0,0,0];
+const tt=t0/1000,hyT=[1.46,1.46],hdx=[0,0],hdy=[0,0],act=[0,0],sk=(S&&mode==='play'&&S.sk)?S.sk:[],T=3*(1-.15*((S&&S.up&&S.up.spd)||0)),pour=[0,0,0,0];
 A.sl.forEach((o,si)=>{const s=sk[si];if(!s){o.q.visible=false;o.p=0;return}o.q.visible=true;
 const mi=s.i/10|0,bi=mi===5?1:0,milk=mi===1||mi===2||mi===4,lem=mi===3,pearl=mi===2||mi===5,bot=milk||lem;
 const tg=s.dn?1:cl01(s.t/T);if(tg<o.p)o.p=tg;o.p+=(tg-o.p)*Math.min(1,dt*8);if(tg-o.p<.004)o.p=tg;const p=o.p;
-const st=[['in',.08],['tea',.3]];if(bot)st.push(['bot',.14]);if(pearl)st.push(['pl',.14]);st.push(['iin',.08],['ice',.16],['out',.16]);
+const st=[['in',.08],['tea',.3]];if(bot)st.push(['bot',.14]);if(pearl)st.push(['pl',.14]);st.push(['iin',.08],['ice',.16],['mv',.1],['shk',.26],['out',.14]);
 const sum=st.reduce((a,b)=>a+b[1],0);let a=0,idx=st.length-1,u=1;for(let k=0;k<st.length;k++){const d=st[k][1]/sum;if(p<a+d){idx=k;u=(p-a)/d;break}a+=d}
 const ph=st[idx][0],xb=A.bx[bi],Lt=bot?.6:.75,Lb=bot?.78:Lt;let x=o.rx,z=.3,lv=0;
-const XI=.96,ZI=.33;if(ph==='in'){const e=ez(u);x=o.rx+(xb-o.rx)*e;z=.3+(.11-.3)*e}else if(ph==='iin'){const e=ez(u);x=xb+(XI-xb)*e;z=.11+(ZI-.11)*e}else if(ph==='ice'){x=XI;z=ZI}else if(ph==='out'){const e=ez(u);x=XI+(o.rx-XI)*e;z=ZI+(.3-ZI)*e}else{x=xb;z=.11}
+const XI=.96,ZI=.33,WP=[1.3,.34],hx=A.CL[si]?A.CL[si].xh:2.05,L2=(a2,b2,e)=>[a2[0]+(b2[0]-a2[0])*e,a2[1]+(b2[1]-a2[1])*e];let pp=[xb,.11];
+if(ph==='in')pp=L2([o.rx,.3],[xb,.11],ez(u));else if(ph==='iin')pp=L2([xb,.11],[XI,ZI],ez(u));else if(ph==='ice')pp=[XI,ZI];
+else if(ph==='mv')pp=u<.5?L2([XI,ZI],WP,ez(u*2)):L2(WP,[hx,0],ez(u*2-1));else if(ph==='shk')pp=[hx,0];
+else if(ph==='out')pp=u<.5?L2([hx,0],WP,ez(u*2)):L2(WP,[o.rx,.3],ez(u*2-1));
+x=pp[0];z=pp[1];
 if(ph==='in')lv=0;else if(ph==='tea')lv=u*Lt;else if(ph==='bot')lv=Lt+u*(Lb-Lt);else if(ph==='pl'||ph==='iin')lv=Lb;else if(ph==='ice')lv=Lb+cl01((u-.5)/.4)*(.9-Lb);else lv=.9;
-o.q.position.set(x,0,z);
+let ox=0,oy=0;if(ph==='shk'&&si<2){const dn=ez(cl01(u/.15)),up=ez(cl01((u-.85)/.15));hyT[si]=1.46-.24*dn*(1-up);act[si]=1;if(u>.15&&u<.85){ox=.012*Math.sin(tt*55+si*2);oy=.012*Math.abs(Math.sin(tt*28+si))}hdx[si]=ox;hdy[si]=oy}
+o.q.position.set(x+ox,oy,z);
 const h=.17*lv;o.liq.visible=lv>0;o.liq.scale.y=Math.max(.0001,h);o.liq.position.y=.995+h/2;const top=.995+h;
 let m=0;if(bot){m=ph==='tea'||ph==='in'?0:ph==='bot'?u:1}
 _c1.set(TEAC[bi]);if(m>0){_c2.set(milk?'#d9b48e':'#e3a22e');_c1.lerp(_c2,m)}o.liq.material.color.copy(_c1);
@@ -306,8 +319,9 @@ o.pl.forEach((m2,k)=>{const P=[[.026,0,0],[0,.026,0],[-.026,0,0],[0,-.026,0],[.0
 if(pi>=0){if(idx>pi)vis=true;else if(idx===pi&&u>tk){vis=true;const q2=ez(cl01((u-tk)/.3));yy+=(1-q2)*.3}}m2.visible=vis;m2.position.set(P[0],yy,P[1])});
 o.ice.forEach((m2,j)=>{const tj=.42+j*.12,X=[-.02,.02,0][j],Z=[.012,-.014,.026][j];let vis=false,yy=1.148-.008;
 if(idx>ii)vis=true;else if(idx===ii&&u>tj){vis=true;const q2=ez(cl01((u-tj)/.25));yy+=(1-q2)*.2}m2.visible=vis;m2.position.set(X,yy,Z)});
-o.sc.visible=ph==='ice';if(ph==='ice'){const a1=ez(cl01(u/.3)),b1=ez(cl01((u-.75)/.25)),f=a1*(1-b1),tl=ez(cl01((u-.3)/.15))-ez(cl01((u-.6)/.15));o.sc.position.set(.04,1.24+.06*f,-.21+.21*f);o.sc.rotation.z=1.2*tl}
+o.sc.visible=ph==='ice';if(ph==='ice'){const a1=ez(cl01(u/.3)),b1=ez(cl01((u-.75)/.25)),f=a1*(1-b1),tl=ez(cl01((u-.3)/.15))-ez(cl01((u-.6)/.15));o.sc.position.set(.04,1.07+.23*f,-.21+.21*f);o.sc.rotation.z=1.2*tl}
 });
+A.CL.forEach((c,i)=>{const y=hyT[i]+hdy[i];c.cg.position.set(c.xh+hdx[i],y,0);c.rod.position.set(c.xh+hdx[i],(1.46+y)/2,0);c.rod.scale.y=Math.max(.001,1.46-y);c.led.material.color.set(act[i]?'#ffb300':'#4caf50')});
 A.hd.forEach((hp,i)=>{hp.rotation.x+=((pour[i]?.7:0)-hp.rotation.x)*Math.min(1,dt*12)})}
 /* 後方直立式玻璃冷藏櫃（冷藏補貨架） */
 mk('fridge',1.15,2.2,.72,'',g=>{box(1.15,2.2,.05,'#e8eaeb',0,1.1,-.34,0,g);[-.55,.55].forEach(x=>box(.05,2.2,.72,'#eef0f1',x,1.1,0,0,g));box(1.15,.28,.72,'#eef0f1',0,2.06,0,0,g);box(1.15,.3,.72,'#cfd4d6',0,.15,0,0,g);
@@ -502,7 +516,7 @@ $('saveReset').onclick=()=>{if(confirm('確定清除進度嗎？')){localStorage
 /* ===== 房主：遊戲邏輯 ===== */
 const patM=()=>1+.25*G.up.pat,mkT=()=>3*(1-.15*G.up.spd),SLOTS=[-2.1,-1.1,-.1,.9,1.9];
 function newGame(){const sv=loadSave();G={ph:'play',t:0,dur:360,open:false,openT:0,cash:sv?sv.cash:800,spent:0,day:sv?sv.day+(G&&G.ph==='end'?1:0):1,up:sv?sv.up:{spd:0,pat:0},
- wh:{leaf:10,milk:20,pearl:15,lemon:15,cup:60,ice:60},fr:{tea:0,milk:0,pearl:0,lemon:0,cup:0,ice:0},ket:{s:0,p:0},sk:[null,null,null],q:[],cus:[],cid:0,spawn:3,pend:[],hd:{},rev:0,sold:0,lost:0,served:0,rt:4.5,snapAcc:0,saveAcc:0};
+ wh:{leaf:10,milk:20,pearl:15,lemon:15,cup:60,ice:60},fr:{tea:0,milk:0,pearl:0,lemon:0,cup:0,ice:0},ket:{s:0,p:0},sk:[null,null],q:[],cus:[],cid:0,spawn:3,pend:[],hd:{},rev:0,sold:0,lost:0,served:0,rt:4.5,snapAcc:0,saveAcc:0};
 if(sv&&sv.day&&G.day<1)G.day=1;lob.p.forEach(p=>G.hd[p.i]={d:[],b:{}});S=null}
 function ev(to,m,k,s){const o={t:'ev',to:to||null,m,k,s};send(o);cEv(o)}
 function cEv(o){if(o.an)playFx(o);if(o.to&&o.to!==me.id)return;if(o.m){toast(o.m,o.k);pcMsg=o.m}if(o.k==='ok')SFX.ok();else if(o.k==='bad')SFX.bad()}
