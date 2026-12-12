@@ -262,9 +262,7 @@ art(FW,FD,FX,.9685,RZ,300,150,(c,w,h)=>{c.fillStyle='#6f93ad';c.fillRect(0,0,w,h
 [['#f5ecd0','#e2d3a8'],['#5b3a29','#3d2519'],['#f09ab1','#d97d96'],['#9cc96b','#7aa94f']].forEach((t,i)=>{const x=FX-.33+i*.22;
 cyl(.108,.036,'#f4f4f4',x,.984,RZ);cyl(.098,.012,t[0],x,.992,RZ);if(i%2===0){const m=sph(.045,t[0],x-.015,1.0,RZ+.01);m.scale.y=.5}else cyl(.04,.004,t[1],x+.03,.9985,RZ-.025)});
 cyl(.036,.08,'#c9ced1',.98,1.005,RZ);cyl(.008,.15,'#aab0b4',.98,1.07,RZ);sph(.024,'#c9ced1',.98,1.15,RZ+.01);
-{const lg=new THREE.Group(),LW=FW+.06,LD=FD+.03;lg.position.set(FX,1.028,RZ-FD/2-.015);scene.add(lg);
-const gl=new THREE.Mesh(new THREE.BoxGeometry(LW-.03,.006,LD-.03),new THREE.MeshLambertMaterial({color:'#cdeaf7',transparent:true,opacity:.28,depthWrite:false}));gl.position.set(0,0,LD/2);gl.renderOrder=5;lg.add(gl);
-[.009,LD-.009].forEach(z=>box(LW,.014,.018,'#9aa0a4',0,0,z,0,lg));[-LW/2+.009,LW/2-.009].forEach(x=>box(.018,.014,LD,'#9aa0a4',x,0,LD/2,0,lg));box(.4,.02,.02,'#6b7378',0,.014,LD-.004,0,lg);REAR.lid=lg}
+REAR.sp=slidePanels(scene,FX,1.03,RZ,FW+.06,FD+.03)
 art(.5,.12,FX,.62,.862,300,72,(c,w,h)=>{c.fillStyle='#2b7fb8';c.fillRect(0,0,w,h);c.fillStyle='#fff';c.font='bold 40px sans-serif';c.fillText('冷凍櫃 -18°C',w/2,h/2+3)});
 art(.4,.1,FX,1.31,.186,240,60,(c,w,h)=>{c.fillStyle='#2b7fb8';c.fillRect(0,0,w,h);c.fillStyle='#fff';c.font='bold 38px sans-serif';c.fillText('冰淇淋',w/2,h/2+3)})}
 [[.55,.42],[.72,.55],[.9,.5]].forEach(a=>cups(a[0],1.48,.32,a[1]));cyl(.1,.2,'#f4f4f4',-2.2,1.57,.32);cyl(.1,.2,'#f4f4f4',-1.9,1.57,.32);
@@ -327,10 +325,11 @@ const hp=new THREE.Group();hp.position.set(x,y0+.15,z+.225);g.add(hp);box(.016,.
 [[-1.02,.2],[-1.02,-.08]].forEach(a=>cyl(.06,.4,'#eef3f6',a[0],1.19,a[1],g));
 /* 冰塊槽：嵌在檯面的開口，冰塊堆在裡面，從上面舀取（同冰淇淋冷凍櫃） */
 const IX=.96,IZ=.1,IW=.32;
-[IZ-IW/2-.015,IZ+IW/2+.015].forEach(z=>box(IW+.06,.016,.03,'#9aa0a4',IX,.99,z,0,g));[IX-IW/2-.015,IX+IW/2+.015].forEach(x=>box(.03,.016,IW,'#9aa0a4',x,.99,IZ,0,g));
+[IZ-IW/2-.015,IZ+IW/2+.015].forEach(z=>box(IW+.06,.056,.016,'#9aa0a4',IX,1.02,z,0,g));[IX-IW/2-.015,IX+IW/2+.015].forEach(x=>box(.016,.056,IW,'#9aa0a4',x,1.02,IZ,0,g));
+const isp=slidePanels(g,IX,1.06,IZ,IW+.06,IW+.03);
 art(IW,IW,IX,.996,IZ,160,160,(c,w,h)=>{c.fillStyle='#5d86a2';c.fillRect(0,0,w,h);for(let i=0;i<60;i++){c.fillStyle=i%2?'#dff1fb':'#8fb8d0';c.fillRect((i*47)%156,(i*31)%156,3+i%4,2)}},g).rotation.x=-Math.PI/2;
-for(let i=0;i<22;i++){const px=(((i*37)%100)/100-.5)*.27,pz=(((i*53)%100)/100-.5)*.27,d=Math.hypot(px,pz),m=box(.045+(i%3)*.006,.04,.045,['#eaf7ff','#d6eefa','#c6e6f6'][i%3],IX+px,1.014+Math.max(0,1-d/.19)*.055,IZ+pz,0,g);m.rotation.set((i%5)*.15,i*1.3,(i%4)*.12)}
-const restSc=new THREE.Group();restSc.position.set(IX+.04,1.05,IZ);g.add(restSc);{const mt=new THREE.MeshLambertMaterial({color:'#aab0b4'}),b2=new THREE.Mesh(new THREE.CylinderGeometry(.04,.03,.05,12),mt),h2=new THREE.Mesh(new THREE.BoxGeometry(.09,.014,.014),mt);h2.position.set(.075,.01,0);restSc.add(b2);restSc.add(h2)}
+for(let i=0;i<22;i++){const px=(((i*37)%100)/100-.5)*.27,pz=(((i*53)%100)/100-.5)*.27,d=Math.hypot(px,pz),m=box(.045+(i%3)*.006,.04,.045,['#eaf7ff','#d6eefa','#c6e6f6'][i%3],IX+px,1.006+Math.max(0,1-d/.19)*.02,IZ+pz,0,g);m.rotation.set((i%5)*.15,i*1.3,(i%4)*.12)}
+const restSc=new THREE.Group();restSc.position.set(IX-.11,1.04,IZ);g.add(restSc);{const mt=new THREE.MeshLambertMaterial({color:'#aab0b4'}),b2=new THREE.Mesh(new THREE.CylinderGeometry(.04,.03,.05,12),mt),h2=new THREE.Mesh(new THREE.BoxGeometry(.09,.014,.014),mt);h2.position.set(-.075,.01,0);restSc.add(b2);restSc.add(h2)}
 art(.22,.07,.9,.62,.432,200,64,(c,w,h)=>{c.fillStyle='#2b7fb8';c.fillRect(0,0,w,h);c.fillStyle='#fff';c.font='bold 40px sans-serif';c.fillText('冰塊櫃',w/2,h/2+3)},g);
 box(.12,.1,.04,'#2b2f33',1.07,1.33,-.1,0,g);STN.shaker.led=gsph(.04,'#555',1.07,1.35,-.075,g);
 /* 雪克杯搖搖機（移到雪克杯檯正前方的檯子上，一次最多搖 2 杯；座標由世界座標換算：xl=3.5-z, zl=x+2.17） */
@@ -341,13 +340,13 @@ const led=gsph(.016,'#4caf50',.255,1.6,zl,g),cg=new THREE.Group();cg.position.se
 const rod=cyl(.01,1,'#9aa0a4',xl,1.46,zl,g);rod.scale.y=.001;return{xl,zl,cg,rod,led}});
 /* 製作動畫用的杯子（2 個槽位，對應 S.sk） */
 const LM=(c,o)=>new THREE.MeshLambertMaterial({color:c,transparent:true,opacity:o,depthWrite:false}),PO=[[.026,0,0],[0,.026,0],[-.026,0,0],[0,-.026,0],[.014,.01,1],[-.014,.01,1],[0,-.014,1],[.002,.016,1]];
-STN.shaker.an={bx,hd,CL,rest:restSc,last:performance.now(),sl:[-.3,.3].map(rx=>{const q=new THREE.Group();q.position.set(rx,0,.3);q.visible=false;g.add(q);
+STN.shaker.an={bx,hd,CL,rest:restSc,isp,last:performance.now(),sl:[-.3,.3].map(rx=>{const q=new THREE.Group();q.position.set(rx,0,.3);q.visible=false;g.add(q);
 const cup=new THREE.Mesh(new THREE.CylinderGeometry(.056,.043,.2,14,1,true),new THREE.MeshLambertMaterial({color:'#ffffff',transparent:true,opacity:.32,side:THREE.DoubleSide,depthWrite:false}));cup.position.y=1.091;cup.renderOrder=3;q.add(cup);
 const liq=new THREE.Mesh(new THREE.CylinderGeometry(.05,.042,1,14),LM('#b5471f',.85));liq.renderOrder=2;q.add(liq);
 const pl=PO.map(()=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.012,8,6),MAT('#2a1b14'));m.visible=false;q.add(m);return m});
 const ice=[0,1,2].map(()=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.034,.034,.034),LM('#e6f5ff',.8));m.renderOrder=4;m.visible=false;q.add(m);return m});
 const bt=new THREE.Group(),btm=new THREE.MeshLambertMaterial({color:'#f4f4f0'});bt.add(new THREE.Mesh(new THREE.CylinderGeometry(.032,.032,.13,12),btm));const nk=new THREE.Mesh(new THREE.CylinderGeometry(.013,.026,.06,10),btm);nk.position.y=.095;bt.add(nk);bt.position.set(.118,1.32,0);bt.rotation.z=1.9;bt.visible=false;q.add(bt);
-const sc=new THREE.Group(),scm=new THREE.MeshLambertMaterial({color:'#aab0b4'});sc.add(new THREE.Mesh(new THREE.CylinderGeometry(.04,.03,.05,12),scm));const sh=new THREE.Mesh(new THREE.BoxGeometry(.09,.014,.014),scm);sh.position.set(.075,.01,0);sc.add(sh);const scc=[-.012,.012,0].map((dx,i)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.026,.026,.026),LM('#e6f5ff',.95));m.position.set(dx,.032,i===2?.012:-.008);m.visible=false;sc.add(m);return m});sc.visible=false;q.add(sc);
+const sc=new THREE.Group(),scm=new THREE.MeshLambertMaterial({color:'#aab0b4'});sc.add(new THREE.Mesh(new THREE.CylinderGeometry(.04,.03,.05,12),scm));const sh=new THREE.Mesh(new THREE.BoxGeometry(.09,.014,.014),scm);sh.position.set(-.075,.01,0);sc.add(sh);const scc=[-.012,.012,0].map((dx,i)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.026,.026,.026),LM('#e6f5ff',.95));m.position.set(dx,.032,i===2?.012:-.008);m.visible=false;sc.add(m);return m});sc.visible=false;q.add(sc);
 const sm=new THREE.MeshBasicMaterial({color:'#fff'}),bs=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,1,6),sm);bs.visible=false;q.add(bs);
 const tm=new THREE.MeshBasicMaterial({color:'#b5471f'}),ts=new THREE.Mesh(new THREE.CylinderGeometry(.007,.007,1,6),tm);ts.visible=false;q.add(ts);
 return{rx,q,liq,pl,ice,bt,btm,bs,sm,ts,tm,sc,scc,p:0}})};},true)
@@ -355,7 +354,7 @@ STN.shaker.l.position.y=2.15;
 /* 調茶動畫：杯子滑到對應茶桶下接茶 → 倒牛奶／檸檬汁 → 加珍珠 → 加冰塊 → 滑回取餐位 */
 const TEAC=['#b5471f','#d9b23a'],_c1=new THREE.Color(),_c2=new THREE.Color(),ez=u=>u*u*(3-2*u),cl01=v=>Math.max(0,Math.min(1,v));
 function shakerAnim(){const A=STN.shaker.an;if(!A)return;const t0=performance.now(),dt=Math.min(.1,(t0-A.last)/1000);A.last=t0;
-let anyIce=0;const tt=t0/1000,hyT=[1.46,1.46],hdx=[0,0],hdy=[0,0],act=[0,0],sk=(S&&mode==='play'&&S.sk)?S.sk:[],T=3*(1-.15*((S&&S.up&&S.up.spd)||0)),pour=[0,0,0,0];
+let anyIce=0,anyOpen=0;const tt=t0/1000,hyT=[1.46,1.46],hdx=[0,0],hdy=[0,0],act=[0,0],sk=(S&&mode==='play'&&S.sk)?S.sk:[],T=3*(1-.15*((S&&S.up&&S.up.spd)||0)),pour=[0,0,0,0];
 A.sl.forEach((o,si)=>{const s=sk[si];if(!s){o.q.visible=false;o.p=0;return}o.q.visible=true;
 const mi=s.i/10|0,bi=mi===5?1:0,milk=mi===1||mi===2||mi===4,lem=mi===3,pearl=mi===2||mi===5,bot=milk||lem;
 const tg=s.dn?1:cl01(s.t/T);if(tg<o.p)o.p=tg;o.p+=(tg-o.p)*Math.min(1,dt*8);if(tg-o.p<.004)o.p=tg;const p=o.p;
@@ -380,12 +379,20 @@ o.pl.forEach((m2,k)=>{const P=[[.026,0,0],[0,.026,0],[-.026,0,0],[0,-.026,0],[.0
 if(pi>=0){if(idx>pi)vis=true;else if(idx===pi&&u>tk){vis=true;const q2=ez(cl01((u-tk)/.3));yy+=(1-q2)*.3}}m2.visible=vis;m2.position.set(P[0],yy,P[1])});
 o.ice.forEach((m2,j)=>{const tj=.5+j*.07,X=[-.02,.02,0][j],Z=[.012,-.014,.026][j];let vis=false,yy=1.148-.008;
 if(idx>ii)vis=true;else if(idx===ii&&u>tj){vis=true;const q2=ez(cl01((u-tj)/.18));yy+=(1-q2)*.2}m2.visible=vis;m2.position.set(X,yy,Z)});
-o.sc.visible=ph==='ice';o.scc.forEach(m3=>m3.visible=ph==='ice'&&u>.12&&u<.55);if(ph==='ice'){anyIce=1;const f1=ez(cl01((u-.25)/.2)),f2=ez(cl01((u-.7)/.3)),f=f1*(1-f2),dip=u<.25?Math.sin(Math.PI*u/.25):0,tl=ez(cl01((u-.45)/.1))-ez(cl01((u-.62)/.1));o.sc.position.set(.04,1.05-.012*dip+.25*f+.05*Math.sin(Math.PI*f),-.23+.23*f);o.sc.rotation.z=1.2*tl}
+if(ph==='iin'||ph==='ice')anyOpen=1;o.sc.visible=ph==='ice';o.scc.forEach(m3=>m3.visible=ph==='ice'&&u>.12&&u<.55);if(ph==='ice'){anyIce=1;const f1=ez(cl01((u-.25)/.2)),f2=ez(cl01((u-.7)/.3)),f=f1*(1-f2),dip=u<.25?Math.sin(Math.PI*u/.25):0,tl=ez(cl01((u-.45)/.1))-ez(cl01((u-.62)/.1));o.sc.position.set(-.11+.15*f,1.04-.01*dip+.25*f+.05*Math.sin(Math.PI*f),-.23+.23*f);o.sc.rotation.z=1.2*tl}
 });
-A.rest.visible=!anyIce;A.CL.forEach((c,i)=>{const y=hyT[i]+hdy[i];c.cg.position.set(c.xl+hdx[i],y,c.zl);c.rod.position.set(c.xl+hdx[i],(1.46+y)/2,c.zl);c.rod.scale.y=Math.max(.001,1.46-y);c.led.material.color.set(act[i]?'#ffb300':'#4caf50')});
+A.rest.visible=!anyIce;A.isp.o+=((anyOpen?1:0)-A.isp.o)*Math.min(1,dt*5);A.isp.set(A.isp.o);A.CL.forEach((c,i)=>{const y=hyT[i]+hdy[i];c.cg.position.set(c.xl+hdx[i],y,c.zl);c.rod.position.set(c.xl+hdx[i],(1.46+y)/2,c.zl);c.rod.scale.y=Math.max(.001,1.46-y);c.led.material.color.set(act[i]?'#ffb300':'#4caf50')});
 A.hd.forEach((hp,i)=>{hp.rotation.x+=((pour[i]?.7:0)-hp.rotation.x)*Math.min(1,dt*12)})}
+/* 左右推拉式玻璃門（像窗戶：左片滑過右片，露出一半開口） */
+function slidePanels(par,cx,y,cz,W,D){const root=new THREE.Group();root.position.set(cx,y,cz);par.add(root);
+const gm=new THREE.MeshLambertMaterial({color:'#cdeaf7',transparent:true,opacity:.28,depthWrite:false}),sm=new THREE.MeshLambertMaterial({color:'#9aa0a4'}),PW=W/2+.015;
+const bx2=(w,h,d,x,yy,z,gp)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),sm);m.position.set(x,yy,z);gp.add(m)};
+const mkp=(dy,hx)=>{const gp=new THREE.Group();gp.position.y=dy;root.add(gp);const gl=new THREE.Mesh(new THREE.BoxGeometry(PW-.02,.006,D-.03),gm);gl.renderOrder=5;gp.add(gl);
+[-D/2+.009,D/2-.009].forEach(z=>bx2(PW,.014,.018,0,0,z,gp));[-PW/2+.009,PW/2-.009].forEach(x=>bx2(.018,.014,D,x,0,0,gp));bx2(.014,.024,.1,hx,.012,0,gp);return gp};
+const L=mkp(.014,PW/2-.02),R=mkp(0,-PW/2+.02);[-D/2-.006,D/2+.006].forEach(z=>bx2(W+.02,.012,.016,0,-.008,z,root));
+const o={root,L,R,o:0,set(v){L.position.x=-W/2+PW/2+v*(W-PW);R.position.x=W/2-PW/2}};o.set(0);return o}
 /* 出杯區：製作中時，雪克杯會循環倒入飲料杯 */
-function rearAnim(ts){const R=REAR;if(!R)return;const nT=performance.now(),dt0=Math.min(.1,(nT-(R.last||nT))/1000);R.last=nT;if(R.lid){const nr=mode==='play'&&Math.hypot(pl.x-.35,pl.z-1.25)<1.35;R.lid.rotation.x+=((nr?-.96:0)-R.lid.rotation.x)*Math.min(1,dt0*6)}const on=!!(S&&mode==='play'&&S.sk&&S.sk.some(Boolean)),t=ts/1000;let tl=0,lv=.8;
+function rearAnim(ts){const R=REAR;if(!R)return;const nT=performance.now(),dt0=Math.min(.1,(nT-(R.last||nT))/1000);R.last=nT;if(R.sp){const nr=mode==='play'&&Math.hypot(pl.x-.35,pl.z-1.25)<1.35;R.sp.o+=((nr?1:0)-R.sp.o)*Math.min(1,dt0*4);R.sp.set(R.sp.o)}const on=!!(S&&mode==='play'&&S.sk&&S.sk.some(Boolean)),t=ts/1000;let tl=0,lv=.8;
 if(on){const c=(t%5)/5;tl=c<.18?ez(c/.18):c<.6?1:c<.78?1-ez((c-.6)/.18):0;lv=c<.18?.12:c<.6?.12+.68*cl01((c-.18)/.42):.8}
 R.sg.position.set(R.PX+.14+(.089-.14)*tl,1.061+(1.265-1.061)*tl,R.RZ);R.sg.rotation.z=2.2*tl;
 const h=.16*lv;R.PL.scale.y=Math.max(.001,h);R.PL.position.y=.988+h/2;const top=.988+h,sv=on&&tl>.95&&lv<.8;R.sm.visible=sv;if(sv){R.sm.position.set(R.PX,(1.2+top)/2,R.RZ);R.sm.scale.y=1.2-top}}
