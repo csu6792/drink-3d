@@ -232,7 +232,12 @@ B(R-L,.02,6.75,'#ebeae7',(L+R)/2,3.235,3.52);
 B(.24,.2,.3,'#e8e6e0',L+.28,2.45,2.7);B(.04,.18,.04,'#c9c7c2',L+.2,2.62,2.7);sph(.08,'#f4f4f2',L+.3,2.82,.75);sph(.04,'#222',L+.34,2.8,.8);
 /* 不鏽鋼吧台 */
 var STEELTOP=(()=>{const c=document.createElement('canvas');c.width=128;c.height=128;const k=c.getContext('2d');k.fillStyle='#bcc3c7';k.fillRect(0,0,128,128);for(let i=0;i<260;i++){k.fillStyle=i%2?'rgba(255,255,255,.2)':'rgba(70,80,90,.16)';k.fillRect(0,(i*53)%128,128,1)}return new THREE.MeshPhongMaterial({map:new THREE.CanvasTexture(c),specular:'#8e979c',shininess:45})})();
-const steel=(x0,x1,z0,z1,face)=>{const cx=(x0+x1)/2,cz=(z0+z1)/2,alongZ=face!=='z';SOL.push([x0,x1,z0,z1]);box(x1-x0,.78,z1-z0,'#bfc3c4',cx,.5,cz);{const tm=new THREE.Mesh(new THREE.BoxGeometry(x1-x0+.06,.07,z1-z0+.04),STEELTOP);tm.position.set(cx,.93,cz);scene.add(tm)}
+const steel=(x0,x1,z0,z1,face,h)=>{const cx=(x0+x1)/2,cz=(z0+z1)/2,alongZ=face!=='z';SOL.push([x0,x1,z0,z1]);
+ /* h=[x0,x1,z0,z1] 水槽開孔：箱體與檯面分片組合 */
+ const ring=(a,b,c,d,fn)=>{if(!h){fn(a,b,c,d);return}fn(a,b,c,h[2]);fn(a,b,h[3],d);fn(a,h[0],h[2],h[3]);fn(h[1],b,h[2],h[3])};
+ const body=(y0,y1)=>(a,b,c,d)=>box(b-a,y1-y0,d-c,'#bfc3c4',(a+b)/2,(y0+y1)/2,(c+d)/2);
+ if(h){body(.11,.76)(x0,x1,z0,z1);ring(x0,x1,z0,z1,body(.76,.89))}else body(.11,.89)(x0,x1,z0,z1);
+ ring(x0-.03,x1+.03,z0-.02,z1+.02,(a,b,c,d)=>{const tm=new THREE.Mesh(new THREE.BoxGeometry(b-a,.07,d-c),STEELTOP);tm.position.set((a+b)/2,.93,(c+d)/2);scene.add(tm)});
  const fx=face==='+x'?x1:x0,len=alongZ?z1-z0:x1-x0,n=Math.max(1,Math.round(len/.75));
  for(let i=0;i<=n;i++){const u=(alongZ?z0:x0)+len*i/n;if(alongZ)B(.012,.74,.014,'#8d9294',fx+(face==='+x'?.006:-.006),.5,u);else B(.014,.74,.012,'#8d9294',u,.5,z1+.006)}
  for(let i=0;i<n;i++){const u=(alongZ?z0:x0)+len*(i+.5)/n;if(alongZ)B(.02,.025,.2,'#8d9294',fx+(face==='+x'?.012:-.012),.8,u);else B(.2,.025,.02,'#8d9294',u,.8,z1+.012)}
@@ -281,7 +286,7 @@ art(.4,.1,FX,1.31,.186,240,60,(c,w,h)=>{c.fillStyle='#2b7fb8';c.fillRect(0,0,w,h
 /* 發光招牌 */
 const SIGN=art(1.7,1.0,-.55,2.3,.19,680,400,(g,w,h)=>{g.shadowColor='#ffffff';g.shadowBlur=38;g.fillStyle='#fff';g.font='900 170px sans-serif';for(let i=0;i<3;i++)g.fillText('MACU',w/2,165);g.shadowColor='#6f747a';g.shadowBlur=9;g.fillText('MACU',w/2,165);g.font='bold 66px sans-serif';g.fillText('麻古茶坊',w/2,320)});SIGN.material.userData.lit=.45;
 /* 右側工作檯：封膜機・洗手台・甜度機（模型在站點區） */
-steel(1.9,2.75,1.7,4.5,'-x');cups(2.55,.97,2.72,.4);
+steel(1.9,2.75,1.7,4.5,'-x',[1.99,2.42,2.93,3.57]);
 /* 延伸檯面：甜度機旁加長，放白色飲料杯 */
 steel(1.9,2.75,4.5,5.4,'-x');[[4.72,.6],[4.98,.5],[5.24,.62]].forEach(a=>cups(2.5,.97,a[0],a[1]));[4.76,5.0,5.24].forEach(z=>cups(2.15,.97,z,.16));
 /* 雪克杯檯：中央走道的不鏽鋼工作檯，倒扣瀝乾雪克杯 */
@@ -409,14 +414,15 @@ if(on){const c=(t%5)/5;tl=c<.18?ez(c/.18):c<.6?1:c<.78?1-ez((c-.6)/.18):0;lv=c<.
 R.sg.position.set(R.PX+.14+(.089-.14)*tl,1.061+(1.265-1.061)*tl,R.RZ);R.sg.rotation.z=2.2*tl;
 const h=.16*lv;R.PL.scale.y=Math.max(.001,h);R.PL.position.y=.988+h/2;const top=.988+h,sv=on&&tl>.95&&lv<.8;R.sm.visible=sv;if(sv){R.sm.position.set(R.PX,(1.2+top)/2,R.RZ);R.sm.scale.y=1.2-top}}
 /* 冰箱：不鏽鋼雙玻璃門（E 開門 → 放入補貨 → 關門），層架數量跟著前場庫存 */
+/* 共用拉絲不鏽鋼材質 */
+const IXENV=(()=>{const c=document.createElement('canvas');c.width=512;c.height=256;const k=c.getContext('2d'),gr=k.createLinearGradient(0,0,0,256);[[0,'#ffffff'],[.3,'#d9dde0'],[.5,'#aeb4b9'],[.68,'#6e7378'],[1,'#b9b3a6']].forEach(a=>gr.addColorStop(a[0],a[1]));k.fillStyle=gr;k.fillRect(0,0,512,256);
+ [[20,34,'#ffffff'],[80,16,'#4d545a'],[150,50,'#f4f7f9'],[235,22,'#5b6167'],[300,40,'#ffffff'],[380,26,'#3f464c'],[440,44,'#eef2f4']].forEach(a=>{k.fillStyle=a[2];k.fillRect(a[0],50,a[1],150)});
+ const t=new THREE.CanvasTexture(c);t.mapping=THREE.EquirectangularReflectionMapping;const p=new THREE.PMREMGenerator(renderer),r=p.fromEquirectangular(t).texture;p.dispose();return r})();
+const BRUSH=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const k=c.getContext('2d');k.fillStyle='#e9ebec';k.fillRect(0,0,256,256);for(let i=0;i<700;i++){k.fillStyle=i%2?'rgba(255,255,255,.35)':'rgba(90,100,110,.14)';k.fillRect((i*97)%256,0,1,256)}return new THREE.CanvasTexture(c)})();
+const SS=(c,r)=>new THREE.MeshStandardMaterial({color:c,map:BRUSH,metalness:.9,roughness:r,envMap:IXENV});
 const FRG={o:0,doors:[],stock:{},mist:[],last:null};
 mk('fridge',1.2,2.25,.74,'',g=>{
 const part=(geo,mat,x,y,z,par)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);par.add(m);return m},CY=(r,h,n,r2)=>new THREE.CylinderGeometry(r,r2===undefined?r:r2,h,n||18),BX=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
-const env=(()=>{const c=document.createElement('canvas');c.width=512;c.height=256;const k=c.getContext('2d'),gr=k.createLinearGradient(0,0,0,256);[[0,'#ffffff'],[.3,'#d9dde0'],[.5,'#aeb4b9'],[.68,'#6e7378'],[1,'#b9b3a6']].forEach(a=>gr.addColorStop(a[0],a[1]));k.fillStyle=gr;k.fillRect(0,0,512,256);
- [[20,34,'#ffffff'],[80,16,'#4d545a'],[150,50,'#f4f7f9'],[235,22,'#5b6167'],[300,40,'#ffffff'],[380,26,'#3f464c'],[440,44,'#eef2f4']].forEach(a=>{k.fillStyle=a[2];k.fillRect(a[0],50,a[1],150)});
- const t=new THREE.CanvasTexture(c);t.mapping=THREE.EquirectangularReflectionMapping;const p=new THREE.PMREMGenerator(renderer),r=p.fromEquirectangular(t).texture;p.dispose();return r})();
-const brush=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const k=c.getContext('2d');k.fillStyle='#e9ebec';k.fillRect(0,0,256,256);for(let i=0;i<700;i++){k.fillStyle=i%2?'rgba(255,255,255,.35)':'rgba(90,100,110,.14)';k.fillRect((i*97)%256,0,1,256)}return new THREE.CanvasTexture(c)})();
-const SS=(c,r)=>new THREE.MeshStandardMaterial({color:c,map:brush,metalness:.9,roughness:r,envMap:env});
 const steel=SS('#e4e7e9',.3),steel2=SS('#b9c0c5',.42),chrome=SS('#f4f6f7',.12);
 const LM=(c,lit,o)=>{const m=new THREE.MeshLambertMaterial(Object.assign({color:c},o||{}));m.userData.lit=lit;return m};
 const liner=LM('#aebdc6',.3),gasket=LM('#3b4146',0),led=new THREE.MeshBasicMaterial({color:'#f2fbff'});led.userData.lit=1;
@@ -445,7 +451,7 @@ stock('cup',5,5,(q,i)=>{q.position.set(-.04+(i%3)*.11,.386,i<3?.12:-.08);add(CY(
 stock('ice',5,5,(q,i)=>{q.position.set(.36+(i%2)*.12,.386+(i/2|0)*.095,.08-(i%2)*.04);const m=bx(.115,.09,.2,LM('#d6effb',.65),0,.045,0,q);m.rotation.y=(i%2?.12:-.1);bx(.117,.028,.08,LM('#2b7fb8',.5),0,.05,0,q).rotation.y=m.rotation.y});
 /* 雙開玻璃門：不鏽鋼框、密封條、直立把手 */
 const glare=(()=>{const c=document.createElement('canvas');c.width=128;c.height=384;const k=c.getContext('2d');k.translate(64,192);k.rotate(.45);[[-40,26,.3],[-4,8,.22],[38,14,.14]].forEach(a=>{const gr=k.createLinearGradient(a[0],0,a[0]+a[1],0);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.5,'rgba(255,255,255,'+a[2]+')');gr.addColorStop(1,'rgba(255,255,255,0)');k.fillStyle=gr;k.fillRect(a[0],-260,a[1],520)});return new THREE.CanvasTexture(c)})();
-const gm=new THREE.MeshStandardMaterial({color:'#bfe4f2',metalness:.1,roughness:.04,envMap:env,transparent:true,opacity:.14,depthWrite:false}),rm=new THREE.MeshBasicMaterial({map:glare,transparent:true,depthWrite:false});rm.userData.lit=0;
+const gm=new THREE.MeshStandardMaterial({color:'#bfe4f2',metalness:.1,roughness:.04,envMap:IXENV,transparent:true,opacity:.14,depthWrite:false}),rm=new THREE.MeshBasicMaterial({map:glare,transparent:true,depthWrite:false});rm.userData.lit=0;
 [1,-1].forEach(sd=>{const d=new THREE.Group();d.position.set(-.595*sd,0,.352);g.add(d);FRG.doors.push({d,sd});const W=.592,cx=sd*W/2,y0=.37,y1=1.99,H=y1-y0,cy=(y0+y1)/2;
  [y0+.035,y1-.035].forEach(y=>bx(W,.07,.045,steel,cx,y,.012,d));[.028,W-.028].forEach(u=>bx(.056,H-.14,.045,steel,sd*u,cy,.012,d));
  [y0+.076,y1-.076].forEach(y=>bx(W-.11,.012,.02,gasket,cx,y,.016,d));[.062,W-.062].forEach(u=>bx(.012,H-.14,.02,gasket,sd*u,cy,.016,d));
@@ -525,33 +531,75 @@ q.fillStyle='#b8262a';q.fillRect(0,0,W,88);q.fillStyle='#fff';q.textAlign='left'
 MENU.forEach((m,i)=>{const y=96+i*68,on=i===hi;if(on){q.fillStyle='#ffd54a';q.fillRect(14,y+4,W-28,60)}q.fillStyle=on?'#101c2c':'#ffffff';q.textAlign='left';q.font='bold 40px sans-serif';q.fillText(m.n,36,y+35);q.textAlign='right';q.fillStyle=on?'#101c2c':'#7ee7ff';q.fillText('$'+m.p,W-36,y+35);q.fillStyle='rgba(255,255,255,.12)';q.fillRect(24,y+66,W-48,1)});
 q.fillStyle='#000';q.fillRect(0,H-60,W,60);q.fillStyle='#7dffa8';q.textAlign='left';q.font='bold 30px sans-serif';const t='歡迎光臨　★　甜度可選：無糖～全糖　★　現點現做・現場封膜　★　',L=q.measureText(t).width,x=-((ts*.09)%L);for(let u=x;u<W;u+=L)q.fillText(t,u,H-29);
 q.fillStyle='rgba(255,255,255,.04)';for(let y=0;y<H;y+=4)q.fillRect(0,y,W,1)})}
-/* 雙杯封膜機 */
-const SEAL={};{const g=station('seal',1.08),W='#eceeee',D='#2f3437';
-part(BX(.84,.1,.5),MAT('#c3c8ca'),0,.05,-.02,g);[-.4,.4].forEach(x=>part(BX(.07,.36,.3),MAT(W),x,.28,-.12,g));part(BX(.75,.36,.04),MAT('#9aa1a5'),0,.28,-.26,g);
-part(BX(.88,.24,.4),MAT(W),0,.57,-.08,g);part(BX(.89,.035,.41),MAT('#c8281c'),0,.455,-.08,g);
-const lcd=panel(.3,.11,300,110,g,-.2,.59,.122);SEAL.lcd=t=>lcd((q,w,h)=>{q.fillStyle='#0d2b1c';q.fillRect(0,0,w,h);q.fillStyle='#7dffa8';q.font='bold 46px sans-serif';q.fillText(t,w/2,h/2)});SEAL.lcd('雙杯封膜');
-[['#2e9e4a',.12],['#f2a900',.22],['#c8281c',.32]].forEach(a=>{const b=part(CY(.028,.03),MAT(a[0]),a[1],.59,.13,g);b.rotation.x=Math.PI/2});
-/* 膜捲與左右紅色膜輪 */
-const roll=new THREE.Group();roll.position.set(0,.84,-.1);g.add(roll);SEAL.roll=roll;const rz=m=>{m.rotation.z=Math.PI/2;return m};
-rz(part(CY(.12,.56,24),MAT('#f6e9d2'),0,0,0,roll));[-.14,.14].forEach(x=>rz(part(CY(.123,.08,24),MAT('#c8281c'),x,0,0,roll)));
-[-.32,.32].forEach(x=>{rz(part(CY(.15,.035,28),MAT('#c8281c'),x,0,0,roll));rz(part(CY(.055,.045,16),MAT(D),x,0,0,roll));for(let k=0;k<6;k++){const a=k*Math.PI/3;rz(part(CY(.022,.046,10),MAT('#5a0f0a'),x,Math.sin(a)*.1,Math.cos(a)*.1,roll))}});
-[-.38,.38].forEach(x=>part(BX(.03,.2,.05),MAT('#aab0b4'),x,.76,-.1,g));
-/* 熱封頭（下壓）與滑動杯座 */
-SEAL.heads=[-.19,.19].map(x=>{const h=new THREE.Group();h.position.set(x,.43,-.05);g.add(h);part(CY(.03,.14),MAT('#aab0b4'),0,.06,0,h);part(CY(.09,.04,24),MAT('#8d9498'),0,-.02,0,h);return h});
-const tray=new THREE.Group();tray.position.z=.2;g.add(tray);SEAL.tray=tray;part(BX(.76,.03,.24),MAT(D),0,.115,0,tray);[-.19,.19].forEach(x=>{const r=part(new THREE.TorusGeometry(.08,.014,8,24),MAT('#d8dcde'),x,.135,0,tray);r.rotation.x=Math.PI/2});
-SEAL.cups=[-.19,.19].map(x=>demoCup(tray,x,.11,0));SEAL.cups.forEach(c=>c.g.visible=false)}
-/* 洗手台 */
+/* 雙杯自動封膜機 */
+const SEALT=4.6,SEAL={txt:''};{const g=station('seal',1.08);
+const body=SS('#e6e9eb',.3),side=SS('#c3c9ce',.4),chrome=SS('#f5f7f8',.12),black=new THREE.MeshPhongMaterial({color:'#1c2024',specular:'#777f86',shininess:70}),red=MAT('#c8281c'),dark=MAT('#2b3035');
+const add=(geo,m,x,y,z,par)=>part(geo,m,x,y,z,par||g);
+/* 底座、膠腳、滴水盤 */
+add(BX(.88,.07,.52),body,0,.06,-.04);[-.39,.39].forEach(x=>[-.25,.17].forEach(z=>add(CY(.03,.026),black,x,.013,z)));add(BX(.64,.008,.34),dark,0,.099,.02);
+/* 兩側立柱、背板 */
+[-.385,.385].forEach(x=>{add(BX(.09,.335,.38),body,x,.262,-.09);add(BX(.006,.27,.3),side,x+Math.sign(x)*.047,.262,-.09);for(let i=0;i<5;i++)add(BX(.004,.008,.16),dark,x+Math.sign(x)*.051,.2+i*.028,-.12)});
+add(BX(.68,.335,.03),side,0,.262,-.265);
+/* 機頭（圓角側面輪廓） */
+{const sp=new THREE.Shape();sp.moveTo(-.27,.43);sp.lineTo(.12,.43);sp.quadraticCurveTo(.2,.432,.198,.48);sp.lineTo(.16,.67);sp.quadraticCurveTo(.148,.73,.08,.73);sp.lineTo(-.27,.73);sp.lineTo(-.27,.43);
+ const eg=new THREE.ExtrudeGeometry(sp,{depth:.84,bevelEnabled:true,bevelSize:.012,bevelThickness:.012,bevelSegments:3});eg.translate(0,0,-.42);eg.rotateY(-Math.PI/2);add(eg,body,0,0,0)}
+/* 斜面控制面板 */
+const f=new THREE.Group();f.position.set(0,.575,.19);f.rotation.x=-.2;g.add(f);
+add(BX(.8,.17,.012),black,0,0,0,f);add(BX(.8,.012,.014),red,0,-.092,0,f);
+const lcd=panel(.34,.115,340,115,f,-.19,0,.0075);
+SEAL.lcd=(t,p)=>{const key=t+(p>=0?Math.round(p*30):'');if(key===SEAL.txt)return;SEAL.txt=key;lcd((q,w,h)=>{q.fillStyle='#06263a';q.fillRect(0,0,w,h);q.fillStyle='#7ee7ff';q.font='bold 40px sans-serif';q.fillText(t,w/2,p>=0?42:h/2);if(p>=0){q.fillStyle='#14435c';q.fillRect(30,78,280,16);q.fillStyle='#7dffa8';q.fillRect(30,78,280*p,16)}})};SEAL.lcd('雙杯封膜',-1);
+[.06,.14,.22].forEach((x,i)=>{const r=add(new THREE.TorusGeometry(.027,.006,8,24),chrome,x,0,.01,f);const b=add(CY(.023,.014,20),MAT(['#2e9e4a','#f2a900','#c8281c'][i]),x,0,.012,f);b.rotation.x=Math.PI/2});
+SEAL.lamp=add(new THREE.SphereGeometry(.014,12,10),new THREE.MeshBasicMaterial({color:'#35e06a'}),.32,0,.01,f);SEAL.lamp.material.userData.lit=1;
+/* 頂部膜捲與支架 */
+const roll=new THREE.Group();roll.position.set(0,.86,-.1);g.add(roll);SEAL.roll=roll;const rz=m=>{m.rotation.z=Math.PI/2;return m};
+rz(add(CY(.11,.54,28),MAT('#f6e9d2'),0,0,0,roll));[-.13,.13].forEach(x=>rz(add(CY(.112,.075,28),red,x,0,0,roll)));rz(add(CY(.018,.74,12),chrome,0,0,0,roll));
+[-.3,.3].forEach(x=>{rz(add(CY(.13,.022,28),black,x,0,0,roll));for(let k=0;k<5;k++){const a=k*Math.PI*.4;rz(add(CY(.022,.026,10),chrome,x,Math.sin(a)*.08,Math.cos(a)*.08,roll))}});
+[-.355,.355].forEach(x=>{add(BX(.02,.18,.07),body,x,.8,-.1)});
+add(BX(.5,.14,.004),new THREE.MeshBasicMaterial({color:'#f3dfbd',transparent:true,opacity:.7}),0,.79,.012).rotation.x=.08;
+/* 封口熱壓頭 */
+SEAL.heads=[-.17,.17].map(x=>{const h=new THREE.Group();h.position.set(x,.445,-.09);g.add(h);add(CY(.022,.12),chrome,0,.05,0,h);add(CY(.094,.038,28),side,0,-.022,0,h);add(new THREE.TorusGeometry(.078,.008,8,28),black,0,-.042,0,h).rotation.x=Math.PI/2;return h});
+SEAL.heat=add(BX(.6,.012,.03),new THREE.MeshBasicMaterial({color:'#ff7a2a',transparent:true,opacity:0}),0,.418,.04);SEAL.heat.material.userData.lit=1;
+/* 透明防護門（封膜時降下） */
+SEAL.door=add(BX(.676,.3,.008),new THREE.MeshPhongMaterial({color:'#9fc7d8',specular:'#ffffff',shininess:120,transparent:true,opacity:.22,depthWrite:false}),0,.58,.094);SEAL.door.renderOrder=6;
+add(BX(.676,.018,.016),chrome,0,-.15,0,SEAL.door);
+/* 自動送杯抽盤與滑軌 */
+[-.29,.29].forEach(x=>add(BX(.018,.014,.34),chrome,x,.108,-.02));
+const tray=new THREE.Group();tray.position.z=.26;g.add(tray);SEAL.tray=tray;
+add(BX(.64,.026,.22),body,0,.128,0,tray);add(BX(.66,.034,.022),black,0,.128,.115,tray);
+[-.17,.17].forEach(x=>{add(CY(.062,.004,28),dark,x,.143,0,tray);add(new THREE.TorusGeometry(.066,.012,10,28),chrome,x,.15,0,tray).rotation.x=Math.PI/2});
+/* 飲料杯（顏色依品項） */
+const film=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const k=c.getContext('2d');k.fillStyle='#c8281c';k.fillRect(0,0,128,128);k.strokeStyle='#fff';k.lineWidth=4;k.beginPath();k.arc(64,64,50,0,7);k.stroke();k.fillStyle='#fff';k.font='bold 30px sans-serif';k.textAlign='center';k.textBaseline='middle';k.fillText('MACU',64,66);return new THREE.CanvasTexture(c)})();
+SEAL.cups=[-.17,.17].map(x=>{const q=new THREE.Group();q.position.set(x,.143,0);tray.add(q);q.visible=false;
+ const liq=add(CY(.063,.15,24,.05),new THREE.MeshLambertMaterial({color:'#b5471f'}),0,.078,0,q);
+ const pearls=new THREE.Group();q.add(pearls);for(let i=0;i<14;i++){const a=i*2.4;add(new THREE.SphereGeometry(.011,8,6),MAT('#1f130c'),Math.cos(a)*.05,.02+(i%3)*.016,Math.sin(a)*.05,pearls)}
+ const cup=add(new THREE.CylinderGeometry(.072,.054,.2,28,1,true),new THREE.MeshPhongMaterial({color:'#ffffff',specular:'#ffffff',shininess:100,transparent:true,opacity:.3,side:THREE.DoubleSide,depthWrite:false}),0,.1,0,q);cup.renderOrder=3;
+ add(new THREE.TorusGeometry(.072,.004,8,28),MAT('#f4f8fa'),0,.2,0,q).rotation.x=Math.PI/2;
+ const fm=add(new THREE.CircleGeometry(.074,28),new THREE.MeshBasicMaterial({map:film}),0,.203,0,q);fm.rotation.x=-Math.PI/2;fm.visible=false;
+ return{q,x,liq,pearls,film:fm}})}
+/* 不鏽鋼下嵌式洗手台 */
 const SINK={t:0};{const g=station('sink',.78);
-part(BX(.72,.012,.52),MAT('#6d777d'),0,.006,.03,g);part(BX(.6,.014,.4),MAT('#434c52'),0,.01,.05,g);
-[[0,-.24,.76,.04],[0,.3,.76,.04],[-.37,.03,.04,.54],[.37,.03,.04,.54]].forEach(a=>part(BX(a[2],.06,a[3]),MAT('#dfe3e5'),a[0],.03,a[1],g));
-part(CY(.035,.006),MAT('#20262a'),0,.02,.08,g);
-part(CY(.035,.05),MAT('#b9c0c4'),0,.05,-.2,g);part(CY(.022,.36),MAT('#cfd5d8'),0,.21,-.2,g);
-const neck=part(new THREE.TorusGeometry(.13,.022,10,24,Math.PI),MAT('#cfd5d8'),0,.39,-.07,g);neck.rotation.y=Math.PI/2;part(CY(.022,.09),MAT('#cfd5d8'),0,.345,.06,g);part(CY(.028,.03),MAT('#8d9498'),0,.295,.06,g);
-const h=new THREE.Group();h.position.set(.03,.16,-.2);g.add(h);part(BX(.13,.025,.03),MAT('#aab0b4'),.07,0,0,h);part(CY(.022,.035),MAT('#c8281c'),.135,0,0,h);SINK.lever=h;
-SINK.water=part(CY(.016,.262,10,.022),basic('#7cc8f2',.72),0,.15,.06,g);
-SINK.pool=part(new THREE.CircleGeometry(.16,28),basic('#8fd0f5',.55),0,.022,.08,g);SINK.pool.rotation.x=-Math.PI/2;
-SINK.ring=part(new THREE.RingGeometry(.05,.062,28),basic('#ffffff',.8),0,.025,.06,g);SINK.ring.rotation.x=-Math.PI/2;
-SINK.drops=Array.from({length:14},()=>part(new THREE.SphereGeometry(.009,6,5),basic('#bfe6ff'),0,0,0,g))}
+const body=SS('#e3e6e8',.3),deep=SS('#aab1b7',.38),chrome=SS('#f7f9fa',.08),black=MAT('#15191c');deep.side=THREE.DoubleSide;
+const add=(geo,m,x,y,z,par)=>part(geo,m,x,y,z,par||g);
+/* 水槽內膽 */
+add(BX(.62,.008,.41),deep,0,-.182,.045);
+[-.313,.313].forEach(x=>add(BX(.012,.19,.43),deep,x,-.088,.045));[-.166,.256].forEach(z=>add(BX(.638,.19,.012),deep,0,-.088,z));
+[-.3,.3].forEach(x=>[-.152,.242].forEach(z=>add(CY(.016,.184,12),deep,x,-.088,z)));
+/* 圓邊翻口 */
+[-.175,.265].forEach(z=>{add(CY(.016,.65,14),body,0,.004,z).rotation.z=Math.PI/2});[-.322,.322].forEach(x=>{add(CY(.016,.44,14),body,x,.004,.045).rotation.x=Math.PI/2;[-.175,.265].forEach(z=>add(new THREE.SphereGeometry(.016,12,10),body,x,.004,z))});
+/* 落水頭 */
+add(CY(.048,.006,28),black,0,-.176,.03);add(new THREE.TorusGeometry(.05,.008,10,28),chrome,0,-.172,.03).rotation.x=Math.PI/2;[0,1,2].forEach(i=>add(BX(.09,.004,.007),chrome,0,-.171,.03).rotation.y=i*Math.PI/3);
+/* 後擋水板 */
+add(BX(.76,.16,.016),body,0,.08,-.34);add(CY(.009,.76,10),chrome,0,.162,-.34).rotation.z=Math.PI/2;
+/* 鵝頸水龍頭 */
+add(CY(.045,.014,24),chrome,0,.007,-.235);add(CY(.028,.12,24),chrome,0,.07,-.235);
+const V=(y,z)=>new THREE.Vector3(0,y,z),path=new THREE.CatmullRomCurve3([V(.12,-.235),V(.25,-.235),V(.34,-.2),V(.375,-.11),V(.345,-.02),V(.28,.025),V(.245,.03)]);
+add(new THREE.TubeGeometry(path,48,.019,16),chrome,0,0,0);add(CY(.024,.035,20),chrome,0,.232,.03);add(CY(.017,.004,16),black,0,.213,.03);
+const h=new THREE.Group();h.position.set(.025,.095,-.235);g.add(h);add(CY(.017,.03,16),chrome,.012,0,0,h).rotation.z=Math.PI/2;add(CY(.009,.11,12),chrome,.08,0,0,h).rotation.z=Math.PI/2;add(new THREE.SphereGeometry(.014,12,10),MAT('#c8281c'),.137,0,0,h);SINK.lever=h;
+/* 水流 */
+SINK.water=add(CY(.011,.39,12,.015),basic('#8fd2f8',.62),0,.018,.03);
+SINK.pool=add(BX(.596,.004,.392),basic('#8fd0f5',.38),0,-.172,.045);
+SINK.ring=add(new THREE.RingGeometry(.04,.052,28),basic('#ffffff',.8),0,-.165,.03);SINK.ring.rotation.x=-Math.PI/2;
+SINK.drops=Array.from({length:14},()=>add(new THREE.SphereGeometry(.008,6,5),basic('#cfeeff'),0,0,0))}
 /* 甜度機（果糖定量機） */
 const SGR={};{const g=station('sugar',.98);
 part(BX(.62,.05,.5),MAT('#aab0b4'),0,.025,0,g);part(BX(.5,.012,.2),MAT('#3a4146'),0,.055,.13,g);for(let x=-.2;x<=.21;x+=.05)part(BX(.012,.004,.19),MAT('#aab0b4'),x,.063,.13,g);
@@ -562,14 +610,20 @@ part(CY(.17,.26,24),basic('#eef6fa',.3),0,.83,-.1,g);SGR.tank=part(CY(.158,.18,2
 part(CY(.028,.07),MAT('#8d9498'),0,.4,.1,g);part(CY(.014,.04,10,.007),MAT('#5d666b'),0,.35,.1,g);
 SGR.cup=demoCup(g,0,.062,.1);SGR.cup.g.visible=false;
 SGR.stream=part(CY(.009,1,8),basic('#e8981f',.95),0,0,.1,g);SGR.stream.visible=false}
-function playFx(o){const t=performance.now()/1000;if(o.an==='seal'){FX.seal={t,n:o.n||2}}else if(o.an==='sugar'){FX.sugar={t,lv:o.v|0};SGR.show(o.v|0);snd(900,.08)}}
-function animMachines(ts,dt){const t=performance.now()/1000,cl=v=>Math.max(0,Math.min(1,v));
-/* 水 */const on=!!(S&&S.wt);SINK.t=cl(SINK.t+(on?dt:-dt)*4);SINK.lever.rotation.z+=((on?.75:0)-SINK.lever.rotation.z)*.2;
-SINK.water.visible=on;SINK.water.scale.x=SINK.water.scale.z=1+.16*Math.sin(ts*.04);SINK.pool.visible=SINK.t>0;SINK.pool.scale.setScalar(.2+SINK.t);SINK.ring.visible=on;{const q=(ts*.0025)%1;SINK.ring.scale.setScalar(.6+q*2.6);SINK.ring.material.opacity=.8*(1-q)}
-SINK.drops.forEach((d,i)=>{d.visible=on;const q=(ts*.003+i/14)%1,a=i*2.4;d.position.set(Math.cos(a)*q*.11,.025+Math.sin(q*Math.PI)*.07,.06+Math.sin(a)*q*.11)});
-/* 封膜 */const f=FX.seal;if(f){const e=t-f.t;SEAL.tray.position.z=.2-.25*cl(e/.45)+.25*cl((e-1.7)/.45);const press=cl((e-.55)/.35)-cl((e-1.3)/.35);SEAL.heads.forEach(h=>h.position.y=.43-.085*press);SEAL.roll.rotation.x=-cl((e-1.3)/.5)*2.5;
- SEAL.cups.forEach((c,i)=>{c.g.visible=i<f.n;c.film.visible=e>.95});SEAL.lcd(e<.55?'送杯中':e<1.65?'封膜中…':'完成 '+f.n+' 杯');if(e>1.0&&!f.b){f.b=1;snd(140,.3,'square',.03)}if(e>2.2&&!f.d){f.d=1;snd(1200,.12,'triangle')}
- if(e>3.4){FX.seal=null;SEAL.cups.forEach(c=>c.g.visible=false);SEAL.lcd('雙杯封膜')}}
+const DRINK=['#b5471f','#c58a5a','#c29066','#e8b82e','#dcbd9a','#d9b23a'];
+function playFx(o){const t=performance.now()/1000;if(o.an==='seal'){const ids=o.c||[];FX.seal={t,n:ids.length||2};SEAL.cups.forEach((c,i)=>{const mi=ids.length?(ids[i]/10|0):i;c.liq.material.color.set(DRINK[mi]||DRINK[0]);c.pearls.visible=mi===2||mi===5});snd(700,.08)}else if(o.an==='sugar'){FX.sugar={t,lv:o.v|0};SGR.show(o.v|0);snd(900,.08)}}
+function animMachines(ts,dt){const t=performance.now()/1000,cl=v=>Math.max(0,Math.min(1,v)),sm=v=>v*v*(3-2*v),span=(e,a,b)=>sm(cl((e-a)/(b-a)));
+/* 水 */const on=!!(S&&S.wt);SINK.t=cl(SINK.t+(on?dt*1.6:-dt*1.2));SINK.lever.rotation.z+=((on?.75:0)-SINK.lever.rotation.z)*.2;
+SINK.water.visible=on;SINK.water.scale.x=SINK.water.scale.z=1+.12*Math.sin(ts*.045);SINK.pool.visible=SINK.t>0;SINK.pool.position.y=-.175+.035*SINK.t;SINK.ring.visible=on;SINK.ring.position.y=SINK.pool.position.y+.004;{const q=(ts*.0025)%1;SINK.ring.scale.setScalar(.6+q*2.4);SINK.ring.material.opacity=.8*(1-q)}
+SINK.drops.forEach((d,i)=>{d.visible=on;const q=(ts*.003+i/14)%1,a=i*2.4;d.position.set(Math.cos(a)*q*.1,SINK.pool.position.y+Math.sin(q*Math.PI)*.065,.03+Math.sin(a)*q*.1)});
+/* 封膜：放杯→送入→降門→熱壓→開門→推出→取杯 */
+const f=FX.seal;if(f){const e=t-f.t,put=span(e,0,.65),inn=span(e,.7,1.4)-span(e,3.45,4.15),door=span(e,1.35,1.7)-span(e,3.15,3.45),press=span(e,1.75,2.05)-span(e,2.85,3.15),take=span(e,4.25,SEALT);
+ SEAL.tray.position.z=.26-.35*inn;SEAL.door.position.y=.58-.31*door;SEAL.heads.forEach(h=>h.position.y=.445-.075*press);SEAL.heat.material.opacity=press*(.7+.3*Math.sin(ts*.03));SEAL.roll.rotation.x=-span(e,2.9,3.6)*2.6;
+ SEAL.cups.forEach((c,i)=>{c.q.visible=i<f.n&&e<SEALT;c.q.position.y=.143+.26*(1-put)+.28*take;c.film.visible=e>2.6});
+ SEAL.lamp.material.color.set(e<4.15?'#ffb300':'#35e06a');
+ if(e<.7)SEAL.lcd('放入飲料',0);else if(e<1.75)SEAL.lcd('自動送杯',(e-.7)/3.45);else if(e<3.15)SEAL.lcd('熱壓封膜中',(e-.7)/3.45);else if(e<4.15)SEAL.lcd('出杯中',(e-.7)/3.45);else SEAL.lcd('完成 '+f.n+' 杯',1);
+ if(e>.75&&!f.a){f.a=1;snd(230,.5,'sawtooth',.02)}if(e>1.95&&!f.b){f.b=1;snd(120,.35,'square',.035)}if(e>3.5&&!f.c){f.c=1;snd(260,.5,'sawtooth',.02)}if(e>4.15&&!f.d){f.d=1;snd(1200,.12,'triangle');setTimeout(()=>snd(1500,.14,'triangle'),130)}
+ if(e>SEALT+.3){FX.seal=null;SEAL.cups.forEach(c=>c.q.visible=false);SEAL.tray.position.z=.26;SEAL.lamp.material.color.set('#35e06a');SEAL.lcd('雙杯封膜',-1)}}
 /* 果糖 */const u=FX.sugar;if(u){const e=t-u.t,dur=u.lv*.4,c=SGR.cup;c.g.visible=true;c.film.visible=false;const p=dur?cl((e-.35)/dur):0,h=.07+.02*u.lv*p;c.liq.scale.y=h/.15;c.liq.position.y=.005+h/2;
  const flow=u.lv>0&&e>.3&&e<.35+dur,top=.33,bot=.062+h;SGR.stream.visible=flow;if(flow){SGR.stream.scale.set(1+.25*Math.sin(ts*.05),top-bot,1);SGR.stream.position.y=(top+bot)/2}
  SGR.tank.scale.y=1-.04*p;SGR.tank.position.y=.71+.09*SGR.tank.scale.y;
@@ -725,7 +779,8 @@ if(mode!=='menu')lob.p.slice().forEach(p=>{if(p.i!==me.id&&now()-(lastHB[p.i]||n
 if(mode!=='menu'){hostTick.b=(hostTick.b||0)+dt;if(hostTick.b>2){hostTick.b=0;bcastLob()}}
 if(!G)return;if(G.ph==='end'){G.endAcc=(G.endAcc||0)+dt;if(G.endAcc>1){G.endAcc=0;send(snapObj())}return}if(G.ph!=='play')return;
 G.t+=dt;if(G.open)G.openT+=dt;if(G.t>=G.dur){endDay();return}
-const k=G.ket;if(k.s===1){k.p+=dt;if(k.p>=10){k.s=2;ev(null,'茶煮好了！到煮茶爐取茶湯','ok')}}
+if(G.seal){G.seal.t+=dt;if(G.seal.t>=SEALT){const m=G.seal;G.seal=null;m.l.forEach(d=>{d.sl=1;delete d.sealing});if(m.l.length)ev(m.pid,'封膜完成，已取回飲料','ok')}}
+ const k=G.ket;if(k.s===1){k.p+=dt;if(k.p>=10){k.s=2;ev(null,'茶煮好了！到煮茶爐取茶湯','ok')}}
 G.sk.forEach(s=>{if(s&&!s.dn){s.t+=dt;if(s.t>=mkT()){s.dn=true;ev(null,'飲料完成，到調茶台取餐','ok')}}});
 G.pend=G.pend.filter(p=>{p.eta-=dt;if(p.eta<=0){G.wh[p.k]+=p.n;ev(null,`📦 ${ING[p.k][0]} ×${p.n} 已送到倉庫`,'ok');return false}return true});
 const live=G.cus.filter(c=>c.s!=='leave');
@@ -740,17 +795,18 @@ function hostAct(pid,s,v){if(!G||G.ph!=='play')return;const H=G.hd[pid];if(!H)re
 if(s==='counter')cAct(pid,H);else if(s==='shaker')shAct(pid,H);else if(s==='fridge')frAct(pid,H);else if(s==='shelf')shelfAct(pid,H);else if(s==='kettle')ktAct(pid,H);else if(s==='sink')sinkAct(pid,H);else if(s==='sugar')sugarAct(pid,H,v);else if(s==='seal')sealAct(pid,H);else if(s==='lswitch'){G.lt=G.lt?0:1;ev(pid,G.lt?'💡 開燈':'🌙 關燈','info')}else if(s==='acpanel')acAct(v);bcSnap()}
 function acAct(v){const a=G.ac;if(v==='pw')a.on=a.on?0:1;else if(!a.on)return;else if(v==='up')a.t=Math.min(30,a.t+1);else if(v==='dn')a.t=Math.max(16,a.t-1);else if(v==='fan')a.f=(a.f+1)%3;else if(v==='sw')a.sw=a.sw?0:1}
 function cAct(pid,H){let n=0,why='';for(const d of H.d.slice()){const c=G.cus.find(c=>c.id===d.c&&c.s==='ord');if(!c){H.d.splice(H.d.indexOf(d),1);why=why||'有一杯的客人已離開，已丟棄';continue}
- if(d.s!==undefined&&d.s!==d.i%10){why=`甜度不對（客人要${SUG[d.i%10]}），到洗手台倒掉重做`;continue}if(d.s===undefined){why='還沒加糖，先到甜度機';continue}if(!d.sl){why='還沒封膜，先到封膜機';continue}
+ if(d.s!==undefined&&d.s!==d.i%10){why=`甜度不對（客人要${SUG[d.i%10]}），到洗手台倒掉重做`;continue}if(d.s===undefined){why='還沒加糖，先到甜度機';continue}if(d.sealing){why='還在封膜中，稍等一下';continue}if(!d.sl){why='還沒封膜，先到封膜機';continue}
  const j=c.n.indexOf(d.i);if(j>=0){c.n.splice(j,1);H.d.splice(H.d.indexOf(d),1);n++;if(!c.n.length)finish(c)}}
  if(n){ev(pid,`已出餐 ${n} 杯`,'ok');return}
  const c=G.cus.filter(c=>c.s==='wait').sort((a,b)=>a.id-b.id)[0];if(!c){ev(pid,why||'目前沒有客人需要接單',why?'bad':'info');return}
  c.s='ord';c.pat=c.max=120*patM();G.cash+=c.$;G.rev+=c.$;G.sold+=c.all.length;c.all.forEach(i=>G.q.push({c:c.id,i}));ev(pid,`接單收款 +$${c.$}：`+c.all.map(dn).join('、'),'ok')}
-function sinkAct(pid,H){const bad=H.d.filter(d=>d.s!==undefined&&d.s!==d.i%10);if(bad.length){bad.forEach(d=>{H.d.splice(H.d.indexOf(d),1);if(G.cus.some(c=>c.id===d.c&&c.s==='ord'))G.q.unshift({c:d.c,i:d.i})});ev(pid,`倒掉 ${bad.length} 杯，已排回待製作`,'info');return}
+function sinkAct(pid,H){const bad=H.d.filter(d=>d.s!==undefined&&d.s!==d.i%10&&!d.sealing);if(bad.length){bad.forEach(d=>{H.d.splice(H.d.indexOf(d),1);if(G.cus.some(c=>c.id===d.c&&c.s==='ord'))G.q.unshift({c:d.c,i:d.i})});ev(pid,`倒掉 ${bad.length} 杯，已排回待製作`,'info');return}
  G.water=!G.water;ev(pid,G.water?'💧 打開水龍頭':'關閉水龍頭','info')}
 function sugarAct(pid,H,v){v=v|0;if(!SUG[v])return;const d=H.d.find(d=>d.s===undefined);if(d)d.s=v;
  const o={t:'ev',an:'sugar',v,to:pid,k:'info',m:d?`${mn(d.i).n}：加${SUG[v]}${v===d.i%10?' ✓':'（客人要'+SUG[d.i%10]+'）'}`:`試按：${SUG[v]}`};send(o);cEv(o)}
-function sealAct(pid,H){const l=H.d.filter(d=>!d.sl&&d.s!==undefined).slice(0,2);if(!l.length&&H.d.some(d=>d.s===undefined)){ev(pid,'先到甜度機加糖再封膜','bad');return}l.forEach(d=>d.sl=1);
- const o={t:'ev',an:'seal',n:l.length||2,to:pid,k:'info',m:l.length?`封膜 ${l.length} 杯`:'封膜機試機'};send(o);cEv(o)}
+function sealAct(pid,H){if(G.seal){ev(pid,'封膜機運轉中，稍等一下','info');return}
+const l=H.d.filter(d=>!d.sl&&d.s!==undefined).slice(0,2);if(!l.length&&H.d.some(d=>d.s===undefined)){ev(pid,'先到甜度機加糖再封膜','bad');return}l.forEach(d=>d.sealing=1);G.seal={pid,l,t:0};
+ const o={t:'ev',an:'seal',c:l.map(d=>d.i),to:pid,k:'info',m:l.length?`放入 ${l.length} 杯，自動封膜中…`:'封膜機試機'};send(o);cEv(o)}
 function shAct(pid,H){const ri=G.sk.findIndex(s=>s&&s.dn);
 if(ri>=0){if(H.d.length>=2){ev(pid,'手滿了（最多 2 杯），先去櫃檯出餐','bad');return}const s=G.sk[ri];H.d.push({c:s.c,i:s.i});G.sk[ri]=null;ev(pid,'取得 '+mn(s.i).n+'，去甜度機加'+SUG[s.i%10],'ok');return}
 const fr=G.sk.findIndex(s=>!s);if(fr<0){ev(pid,'調茶台正在製作中…','info');return}
@@ -871,10 +927,10 @@ else{const t=ts*.001;cam.position.set(.6+.4*Math.sin(t*.05),1.7,14);cam.rotation
 animMachines(ts,dt);envAnim(ts,dt);fridgeAnim(ts,dt);shakerAnim();rearAnim(ts);drawBoard(ts);drawPOS();renderer.render(scene,cam)}
 function hud(){if(!S)return;const h=10+S.T/S.dur*12,hh=Math.floor(h),mm=Math.floor((h-hh)*6)*10;
 $('cDay').textContent=`第${S.day}天 ${hh}:${String(mm).padStart(2,'0')}${S.op?'':'（休息中）'}`;$('cCash').textContent='$'+S.C;$('cRate').textContent='⭐'+S.rt.toFixed(1);
-const H=(S.hd&&S.hd[me.id])||{d:[],b:{}};cups.forEach((c,i)=>{c.visible=!!H.d[i];c.userData.film.visible=!!(H.d[i]&&H.d[i].sl)});
+const H=(S.hd&&S.hd[me.id])||{d:[],b:{}};cups.forEach((c,i)=>{c.visible=!!H.d[i]&&!H.d[i].sealing;c.userData.film.visible=!!(H.d[i]&&H.d[i].sl)});
 const bag=Object.keys(H.b).map(k=>(FRN[k]||ING[k][0])+H.b[k]).join(' ')||'空',f=S.fr,w=S.wh,wt=S.cus.filter(c=>c[3]==='wait').length;
 const sk=S.sk.map(s=>s?(s.dn?'✅':'⏳'):'·').join(''),kt=['待機','煮茶中','✅可取'][S.ket.s];
-$('info').innerHTML=`<b>待接單</b> ${wt}　<b>待製作</b> ${S.qn}　<b>調茶台</b> ${sk}　<b>煮茶爐</b> ${kt}<br><b>手上</b> ${H.d.length?H.d.map(d=>dn(d.i)+(d.s===undefined?'（待加糖）':d.s!==d.i%10?'（甜度錯）':!d.sl?'（待封膜）':'（可出餐）')).join('、'):'無'}　<b>背包</b> ${bag}<br><b>前場</b> 茶${f.tea} 奶${f.milk} 珠${f.pearl} 檸${f.lemon} 杯${f.cup} 冰${f.ice}<br><b>倉庫</b> 葉${w.leaf} 奶${w.milk} 珠${w.pearl} 檸${w.lemon} 杯${w.cup} 冰${w.ice}`;
+$('info').innerHTML=`<b>待接單</b> ${wt}　<b>待製作</b> ${S.qn}　<b>調茶台</b> ${sk}　<b>煮茶爐</b> ${kt}<br><b>手上</b> ${H.d.length?H.d.map(d=>dn(d.i)+(d.sealing?'（封膜中）':d.s===undefined?'（待加糖）':d.s!==d.i%10?'（甜度錯）':!d.sl?'（待封膜）':'（可出餐）')).join('、'):'無'}　<b>背包</b> ${bag}<br><b>前場</b> 茶${f.tea} 奶${f.milk} 珠${f.pearl} 檸${f.lemon} 杯${f.cup} 冰${f.ice}<br><b>倉庫</b> 葉${w.leaf} 奶${w.milk} 珠${w.pearl} 檸${w.lemon} 杯${w.cup} 冰${w.ice}`;
 const p=$('prompt');if(near&&!uiOpen()){let t=LABEL[near];if(near==='counter')t=H.d.some(d=>d.sl)?'出餐':'接單收款';else if(near==='sink')t=H.d.some(d=>d.s!==undefined&&d.s!==d.i%10)?'倒掉重做':S.wt?'關水':'開水';else if(near==='seal')t='封膜';else if(near==='sugar')t='選甜度';else if(near==='fridge')t=!S.fg?'打開冰箱':canFill(H.b,S.fr)?'放入補貨':'關上冰箱門';else if(near==='lswitch')t=S.lt===0?'開燈':'關燈';else if(near==='shaker')t=S.sk.some(s=>s&&s.dn)?'取餐':'製作飲料';p.textContent=(touch?'按 E：':'E ・ ')+t;p.style.display='block'}else p.style.display='none';
 $('eb').classList.toggle('on',touch&&!!near&&!uiOpen());
 const L=STN.shaker.led;if(L)L.material.color.set(S.sk.some(s=>s&&s.dn)?'#4caf50':S.sk.some(s=>s)?'#ffb300':'#555');const k=STN.kettle.m;if(k)k.material=MAT(S.ket.s===0?'#6f7b84':S.ket.s===1?'#d6862b':'#4caf50')}
