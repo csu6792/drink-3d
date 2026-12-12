@@ -260,6 +260,18 @@ art(.4,.1,FX,1.31,.186,240,60,(c,w,h)=>{c.fillStyle='#2b7fb8';c.fillRect(0,0,w,h
 art(1.7,1.0,-.55,2.3,.19,680,400,(g,w,h)=>{g.shadowColor='#ffffff';g.shadowBlur=38;g.fillStyle='#fff';g.font='900 170px sans-serif';for(let i=0;i<3;i++)g.fillText('MACU',w/2,165);g.shadowColor='#6f747a';g.shadowBlur=9;g.fillText('MACU',w/2,165);g.font='bold 66px sans-serif';g.fillText('麻古茶坊',w/2,320)});
 /* 右側工作檯：封膜機・洗手台・甜度機（模型在站點區） */
 steel(1.9,2.75,1.7,4.5,'-x');cups(2.55,.97,2.72,.4);
+/* 延伸檯面：甜度機旁加長，放白色飲料杯 */
+steel(1.9,2.75,4.5,5.4,'-x');[[4.72,.6],[4.98,.5],[5.24,.62]].forEach(a=>cups(2.5,.97,a[0],a[1]));[4.76,5.0,5.24].forEach(z=>cups(2.15,.97,z,.16));
+/* 雪克杯檯：中央走道的不鏽鋼工作檯，倒扣瀝乾雪克杯 */
+{const x0=-.65,x1=.35,z0=2.25,z1=2.85,cx=(x0+x1)/2,cz=(z0+z1)/2;SOL.push([x0,x1,z0,z1]);
+box(x1-x0+.04,.05,z1-z0+.04,'#dde0e1',cx,.935,cz);box(x1-x0-.04,.08,z1-z0-.04,'#bfc3c4',cx,.87,cz);
+[[x0+.05,z0+.05],[x1-.05,z0+.05],[x0+.05,z1-.05],[x1-.05,z1-.05]].forEach(a=>cyl(.025,.84,'#9aa0a4',a[0],.42,a[1]));
+box(x1-x0-.08,.025,z1-z0-.08,'#bfc3c4',cx,.22,cz);
+box(.92,.02,.52,'#6d767b',cx,.97,cz);
+art(.9,.5,cx,.981,cz,360,200,(c,w,h)=>{c.fillStyle='#7f888d';c.fillRect(0,0,w,h);c.fillStyle='#262b2f';for(let y=6;y<h;y+=12)for(let x=6+((y-6)/12%2?6:0);x<w;x+=12){c.beginPath();c.arc(x,y,2.8,0,7);c.fill()}}).rotation.x=-Math.PI/2;
+[-.33,-.11,.11,.33].forEach(dx=>[-.13,.13].forEach(dz=>{const m=cyl(.046,.15,'#c9ced1',cx+dx,1.055,cz+dz,null,.036);m.rotation.z=Math.PI;cyl(.034,.012,'#8d9497',cx+dx,1.134,cz+dz)}));
+[-.2,.2].forEach(dx=>{cyl(.046,.15,'#c9ced1',cx+dx,.3,cz,null,.036);cyl(.047,.012,'#8d9497',cx+dx,.378,cz);cyl(.034,.05,'#aab0b4',cx+dx,.4,cz,null,.026)});
+art(.4,.065,cx,.87,z1-.017,260,42,(c,w,h)=>{c.fillStyle='#2b2f33';c.fillRect(0,0,w,h);c.fillStyle='#fff';c.font='bold 28px sans-serif';c.fillText('雪克杯檯',w/2,h/2+2)})}
 /* 右側牆上層架 */
 box(.3,.04,1.6,'#aab0b4',R-.16,2.1,2.3);box(.3,.04,1.6,'#aab0b4',R-.16,2.5,2.3);[1.7,2.0,2.35,2.7,2.95].forEach((z,i)=>cyl(.1,.25,['#d5d8d9','#2b2f33','#d5d8d9','#c8a46a','#d5d8d9'][i],R-.17,2.25,z));
 /* 右後方通道（往廚房・倉庫・休息室） */
