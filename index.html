@@ -617,23 +617,39 @@ bx(.16,.11,.18,'#2b2f33',-6.45,.98,-4.85);const tm=art(.13,.06,-6.368,.99,-4.85,
 [-6.3,-5.8].forEach(z=>carton(.34,.24,.4,'茶葉',-6.5,.315,z));[-5.2,-4.85].forEach(z=>cy(.14,.24,st,-6.47,.43,z));
 bx(.26,.035,1.7,st2,-6.66,1.75,-5.6);for(let i=0;i<7;i++){const z=-6.3+i*.23;cy(.08,.2,['#c9a56a','#8d5524','#2e7d4f','#b8860b','#a8322a'][i%5],-6.65,1.87,z);cy(.085,.025,'#2b2f33',-6.65,1.985,z)}}
 /* ── 倉庫貨架 ── */
-const rack=(g,W,full)=>{const H=2.15;[-W/2,-W/6,W/6,W/2].forEach(x=>[-.3,.3].forEach(z=>{bx(.055,H,.055,'#24578c',x,H/2,z,g);bx(.11,.015,.11,'#3b4248',x,.01,z,g)}));
-[.2,.78,1.36,1.94].forEach(y=>{[-.3,.3].forEach(z=>bx(W,.07,.045,'#d9691f',0,y,z,g));bx(W-.04,.02,.6,'#8f979d',0,y+.035,0,g)})};
+const hs=i=>{const v=Math.sin(i*127.1+311.7)*43758.5453;return v-Math.floor(v)-.5};let hi=0;
+/* 紙箱：微微歪斜、封箱膠帶、隨機深淺 */
+const ct=(w,h,d,t,x,y,z,g)=>{const m=carton(w,h,d,t,x,y,z,g),r=hs(++hi);m.rotation.y=r*.07;m.position.x+=r*.02;
+ bx(.055,.004,d*.99,'#d8c9a4',0,h/2+.002,0,m);bx(w*.99,.004,.05,'#cdbb92',0,h/2+.002,0,m);return m};
+const POSTM=ML({map:tx(32,512,(c,w,h)=>{c.fillStyle='#c3c9ce';c.fillRect(0,0,w,h);c.fillStyle='#e9edf0';c.fillRect(4,0,6,h);c.fillStyle='#8d949a';c.fillRect(0,0,3,h);c.fillRect(w-3,0,3,h);c.fillStyle='#5b6268';for(let y=10;y<h;y+=24)c.fillRect(11,y,10,6)})});
+const rack=(g,W,full)=>{const H=2.15,D=.3,xs=[-W/2,-W/6,W/6,W/2];
+/* 立柱（沖孔角鋼）＋底板＋黃色護角 */
+xs.forEach(x=>[-D,D].forEach(z=>{bx(.06,H,.06,POSTM,x,H/2,z,g);bx(.07,.02,.07,'#2a2f34',x,.01,z,g);bx(.064,.014,.064,'#b8bfc4',x,H+.007,z,g)}));
+/* 後側Ｘ型斜撐 */
+for(let i=0;i<3;i++){const x0=xs[i],x1=xs[i+1],L=Math.hypot(x1-x0,1.74),ang=Math.atan2(1.74,x1-x0);[1,-1].forEach(k=>{const d=bx(L,.022,.012,'#aab2b8',(x0+x1)/2,1.07,-D-.04,g);d.rotation.z=k*ang})}
+/* 兩側斜撐 */
+[-W/2,W/2].forEach(x=>{const L=Math.hypot(2*D,1.74),ang=Math.atan2(1.74,2*D);const d=bx(.012,.022,L,'#aab2b8',x,1.07,0,g);d.rotation.x=-ang;const d2=bx(.012,.022,L,'#aab2b8',x,1.07,0,g);d2.rotation.x=ang});
+/* 橫樑（箱型截面）＋層板（鍍鋅鋼板加強筋）＋安全扣 */
+[.2,.78,1.36,1.94].forEach(y=>{[-D,D].forEach(z=>{bx(W,.075,.045,'#c9cfd4',0,y,z,g);bx(W,.012,.06,'#9ba3a9',0,y-.032,z,g);bx(W,.012,.06,'#e4e8eb',0,y+.032,z,g);bx(W,.01,.008,'#f5f7f8',0,y+.012,z+(z>0?.025:-.025),g)});
+ bx(W-.04,.018,.6,'#d3d8dc',0,y+.034,0,g);[-.2,-.1,0,.1,.2].forEach(z=>bx(W-.05,.007,.018,'#a9b0b6',0,y+.046,z,g));
+ xs.forEach(x=>{bx(.045,.04,.012,'#8d949a',x,y,D+.026,g)})});
+/* 荷重牌 */
+if(W>3.6)art(.2,.1,W/2,1.6,D+.036,200,100,(c,w,h)=>{c.fillStyle='#e6e9ec';c.fillRect(0,0,w,h);c.fillStyle='#222';c.font='bold 30px sans-serif';c.fillText('每層限重',w/2,32);c.font='bold 38px sans-serif';c.fillText('300 kg',w/2,70)},g)};
 mk('shelf',4,1.9,.7,'',g=>{rack(g,4,1);
-[['紙杯',-1.66],['杯蓋',-1.14],['吸管',-.62]].forEach((a,i)=>carton(.46,.36,.46,a[0],a[1],.245,0,g));
+[['紙杯',-1.66],['杯蓋',-1.14],['吸管',-.62]].forEach((a,i)=>ct(.46,.36,.46,a[0],a[1],.245,0,g));
 [0,.5].forEach(x=>{rb(.42,.4,.36,.12,'#c2a878',x+.05,.45,0,g);const p=art(.24,.11,x+.05,.45,.19,240,110,(c,w,h)=>{c.fillStyle='#f4efe0';c.fillRect(0,0,w,h);c.fillStyle='#3a5a2e';c.font='bold 56px sans-serif';c.fillText('茶葉',w/2,h/2+3)},g)});
 [1.0,1.36,1.72].forEach(x=>{cy(.15,.34,'#e8e6de',x,.41,0,g);cy(.158,.04,'#c8281c',x,.6,0,g);const p=art(.16,.1,x,.41,.153,160,100,(c,w,h)=>{c.fillStyle='#2a1b14';c.fillRect(0,0,w,h);c.fillStyle='#fff';c.font='bold 52px sans-serif';c.fillText('珍珠',w/2,h/2+3)},g)});
 [-1.7,-1.5,-1.3,-1.1,-.9].forEach((x,i)=>[-.12,.13].forEach(z=>{bx(.15,.26,.15,'#e9ebe6',x,.955,z,g);bx(.153,.09,.153,'#2f6fb8',x,.93,z,g);bx(.09,.04,.15,'#d8dbd5',x,1.105,z,g);cy(.022,.025,'#2f6fb8',x,1.135,z,g)}));
 [-.45,.05,.55].forEach((x,i)=>{bx(.44,.04,.5,'#2f7a52',x,.835,0,g);[[-.2,0,.04,.5],[.2,0,.04,.5],[0,-.23,.44,.04],[0,.23,.44,.04]].forEach(a=>bx(a[2],.14,a[3],'#2f7a52',x+a[0],.92,a[1],g));for(let k=0;k<6;k++){const q=ball(.07,'#e5c52e',x+(k%3-1)*.12,.93+(k>2?.02:0),(k>2?.1:-.1),g);q.scale.x=1.25}});
-[1.1,1.6].forEach(x=>carton(.44,.3,.46,'果糖',x,.825,0,g));
-[-1.65,-1.15,-.65,-.15].forEach((x,i)=>carton(.44,.34,.46,i%2?'紙杯':'封膜',x,1.405,0,g));[.45,.8,1.15,1.5,1.82].forEach(x=>{for(let k=0;k<9;k++)cy(.075-.001*k,.03,'#eef1f2',x,1.43+k*.038,0,g)});
-[-1.4,-.55,.3,1.2].forEach((x,i)=>carton(.6,.22+(i%2)*.08,.44,'備品',x,1.985,0,g));
+[1.1,1.6].forEach(x=>ct(.44,.3,.46,'果糖',x,.825,0,g));
+[-1.65,-1.15,-.65,-.15].forEach((x,i)=>ct(.44,.34,.46,i%2?'紙杯':'封膜',x,1.405,0,g));[.45,.8,1.15,1.5,1.82].forEach(x=>{for(let k=0;k<9;k++)cy(.075-.001*k,.03,'#eef1f2',x,1.43+k*.038,0,g)});
+[-1.4,-.55,.3,1.2].forEach((x,i)=>ct(.6,.22+(i%2)*.08,.44,'備品',x,1.985,0,g));
 for(let i=0;i<4;i++){const p=art(.3,.07,-1.5+i,.78,.326,300,70,(c,w,h)=>{c.fillStyle='#fff';c.fillRect(0,0,w,h);c.fillStyle='#111';c.font='bold 38px sans-serif';c.fillText(['A-01 原料','A-02 鮮奶','A-03 水果','A-04 糖漿'][i],w/2,h/2+3)},g)}},true);
 STN.shelf.l.position.y=2.36;shadow(0,-6.35,4.1,.9);
 [-4.55].forEach(z=>bx(10.8,.006,.07,MB({color:'#e0b53c'}),-1.2,.02,z+0));
 /* 靠前牆的副貨架 */
 {const g=new THREE.Group();g.position.set(-3.2,0,-.52);g.rotation.y=Math.PI;scene.add(g);rack(g,3.4);SOL.push([-4.95,-1.45,-.87,-.15]);shadow(-3.2,-.52,3.5,.8);
-for(let r=0;r<3;r++)for(let i=0;i<6;i++){if((r*5+i*3)%7===2)continue;carton(.48,.3+((r+i)%3)*.06,.46,['紙杯','吸管','果糖','提袋','茶葉','備品'][(i+r*2)%6],-1.4+i*.56,.245+r*.58,0,g)}}
+for(let r=0;r<3;r++)for(let i=0;i<6;i++){if((r*5+i*3)%7===2)continue;ct(.48,.3+((r+i)%3)*.06,.46,['紙杯','吸管','果糖','提袋','茶葉','備品'][(i+r*2)%6],-1.4+i*.56+hs(i*7+r)*.04,.245+r*.58,hs(i*3+r*11)*.08,g)}}
 /* 臥式冷凍櫃、棧板貨、清潔角 */
 rb(1.05,.8,.66,.05,'#e6e8e6',-6.3,.45,-.55);bx(1.09,.07,.7,'#b9c0c4',-6.3,.88,-.55);bx(.4,.03,.04,'#3b4248',-6.3,.93,-.9);bx(.12,.04,.01,MB({color:'#7dffa8'}),-5.95,.7,-.89);SOL.push([-6.86,-5.74,-.9,-.15]);shadow(-6.3,-.55,1.1,.7);
 {for(let i=0;i<5;i++)bx(1.3,.03,.16,'#a98a5e',-9.1,.13,-1.6+i*.26);[-.55,0,.55].forEach(x=>bx(.12,.1,1.2,'#8c6f48',-9.1+x,.06,-1.08));[[-9.4,.145,-1.35,'紙杯'],[-8.8,.145,-1.35,'封膜'],[-9.4,.145,-.75,'果糖'],[-8.8,.145,-.75,'提袋'],[-9.35,.545,-1.05,'吸管'],[-8.85,.545,-1.05,'備品']].forEach(a=>carton(.56,.4,.54,a[3],a[0],a[1],a[2]));SOL.push([-9.8,-8.45,-1.75,-.4]);shadow(-9.1,-1.08,1.4,1.3)}
@@ -721,13 +737,15 @@ const underRoll=(x,z)=>x>ROLL.x0&&x<ROLL.x1&&z<7.75&&z>(x>2.45&&x<3.85?6.75:7.18
 {const add=(geo,m,x,y,z,par)=>{const q=new THREE.Mesh(geo,m);q.position.set(x,y,z);(par||scene).add(q);return q},bx=(w,h,d,m,x,y,z,par)=>add(new THREE.BoxGeometry(w,h,d),m,x,y,z,par);
 const metal=SS('#d9dde0',.38),rib=SS('#eef1f3',.3),frame=SS('#aeb5ba',.45),boxm=SS('#e8eaec',.4);
 const back=new THREE.MeshBasicMaterial({color:'#8d949a',side:THREE.DoubleSide}),line=new THREE.MeshBasicMaterial({color:'#565d63'});ROLL.back=back;ROLL.line=line;
-const cx=(ROLL.x0+ROLL.x1)/2,W=ROLL.x1-ROLL.x0,N=29,H=.11;
+const cx=(ROLL.x0+ROLL.x1)/2,W=ROLL.x1-ROLL.x0+.12,N=29,H=.11;
 for(let i=0;i<N;i++){const g=new THREE.Group();scene.add(g);bx(W,H-.008,.018,metal,0,0,0,g);const r=add(new THREE.CylinderGeometry(.03,.03,W,10,1,false,-Math.PI/2,Math.PI),rib,0,.008,.006,g);r.rotation.z=Math.PI/2;r.scale.x=1.4;
  add(new THREE.PlaneGeometry(W,H+.003),back,0,0,-.011,g).rotation.y=Math.PI;add(new THREE.PlaneGeometry(W,.012),line,0,-H/2+.008,-.013,g).rotation.y=Math.PI;g.position.set(cx,0,ROLL.z);ROLL.slats.push(g)}
 {const g=new THREE.Group();scene.add(g);bx(W,.08,.06,frame,0,0,0,g);bx(W,.025,.07,new THREE.MeshLambertMaterial({color:'#22262a'}),0,-.045,0,g);bx(.22,.035,.02,new THREE.MeshLambertMaterial({color:'#22262a'}),0,.005,.038,g);add(new THREE.PlaneGeometry(W,.08),back,0,0,-.032,g).rotation.y=Math.PI;g.position.set(cx,0,ROLL.z);ROLL.bar=g}
 /* 兩側導軌與上方捲箱 */
-[ROLL.x0-.035,ROLL.x1+.035].forEach(x=>{bx(.09,3.22,.11,frame,x,1.61,ROLL.z);bx(.012,3.2,.115,line,x+(x<cx?.04:-.04),1.6,ROLL.z)});
-bx(W+.24,.4,.44,boxm,cx,3.4,7.36);bx(W+.26,.03,.46,frame,cx,3.61,7.36);[-1,1].forEach(k=>bx(.05,.42,.46,frame,cx+k*(W/2+.12),3.4,7.36));bx(W+.2,.012,.012,line,cx,3.3,7.585);
+[ROLL.x0-.03,ROLL.x1+.03].forEach(x=>{bx(.14,3.22,.14,frame,x,1.61,ROLL.z);const sd=x<cx?1:-1;[-1,1].forEach(k=>bx(.14,3.22,.012,boxm,x,1.61,ROLL.z+k*.07));bx(.012,3.22,.15,boxm,x+sd*.065,1.61,ROLL.z)});
+/* 側封板：把導軌和牆面之間封起來，從側面也看不到縫 */
+[ROLL.x0-.1,ROLL.x1+.1].forEach(x=>bx(.02,3.6,.5,frame,x,1.8,7.35));
+bx(W+.2,.4,.44,boxm,cx,3.4,7.36);bx(W+.22,.03,.46,frame,cx,3.61,7.36);[-1,1].forEach(k=>bx(.05,.42,.46,frame,cx+k*(W/2+.1),3.4,7.36));bx(W+.16,.012,.012,line,cx,3.3,7.585);
 /* 開關盒（▲ ■ ▼） */
 const panelTex=out=>{const c=document.createElement('canvas');c.width=160;c.height=280;const g=c.getContext('2d');g.textAlign='center';g.textBaseline='middle';g.fillStyle='#e8c630';g.fillRect(0,0,160,280);g.fillStyle='#22262a';g.font='bold 30px sans-serif';g.fillText('電動鐵門',80,28);g.font='bold 18px sans-serif';g.fillText(out?'室外開關':'室內開關',80,258);return new THREE.CanvasTexture(c)};
 [['shsw',4.2,6.868,Math.PI],['shsw2',4.3,7.14,0]].forEach(a=>{const g=new THREE.Group();g.position.set(a[1],1.4,a[2]);g.rotation.y=a[3];scene.add(g);
