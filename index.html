@@ -378,9 +378,17 @@ box(.12,.1,.04,'#2b2f33',1.07,1.33,-.1,0,g);STN.shaker.led=gsph(.04,'#555',1.07,
 /* 雪克杯搖搖機（移到雪克杯檯正前方的檯子上，一次最多搖 2 杯；座標由世界座標換算：xl=3.5-z, zl=x+2.17） */
 box(.32,.8,.7,'#7f868a',.44,1.36,1.97,0,g);box(.36,.06,.74,'#2b2f33',.44,1.79,1.97,0,g);box(.36,.02,.74,'#c8281c',.44,1.755,1.97,0,g);
 box(.02,.16,.52,'#2b2f33',.27,1.64,1.97,0,g);{const pn=art(.46,.07,.258,1.68,1.97,300,46,(c,w,h)=>{c.fillStyle='#fff';c.font='bold 30px sans-serif';c.fillText('雪克杯搖搖機',w/2,h/2+2)},g);pn.rotation.y=-Math.PI/2}
-const CL=[1.82,2.12].map(zl=>{const xl=.1;cyl(.07,.025,'#1f2326',xl,.9775,zl,g);box(.18,.06,.07,'#aab0b4',.19,1.46,zl,0,g);
-const led=gsph(.016,'#4caf50',.255,1.6,zl,g),cg=new THREE.Group();cg.position.set(xl,1.46,zl);g.add(cg);cyl(.055,.05,'#1f2326',0,0,0,cg);cyl(.057,.012,'#c8281c',0,.032,0,cg);
-const rod=cyl(.01,1,'#9aa0a4',xl,1.46,zl,g);rod.scale.y=.001;return{xl,zl,cg,rod,led}});
+const CL=[1.82,2.12].map(zl=>{const xl=.1;cyl(.07,.025,'#1f2326',xl,.9775,zl,g);
+box(.014,.56,.05,'#5b6166',.274,1.25,zl,0,g);box(.02,.03,.07,'#2b2f33',.272,.975,zl,0,g);box(.02,.03,.07,'#2b2f33',.272,1.53,zl,0,g);
+const led=gsph(.016,'#4caf50',.255,1.6,zl,g),cg=new THREE.Group();cg.position.set(0,1.36,zl);g.add(cg);
+const dk=new THREE.MeshLambertMaterial({color:'#23272a'});
+box(.04,.1,.09,'#aab0b4',.25,0,0,0,cg);box(.1,.032,.05,'#9aa0a4',.2,0,0,0,cg);box(.016,.045,.21,'#2b2f33',.162,0,0,0,cg);
+const jaws=[1,-1].map(sd=>{const jg=new THREE.Group();jg.position.set(xl,0,0);cg.add(jg);
+ const arm=new THREE.Mesh(new THREE.BoxGeometry(.062,.014,.014),dk);arm.position.set(.031,0,sd*.066);jg.add(arm);
+ const pad=new THREE.Mesh(new THREE.CylinderGeometry(.0545,.0545,.05,14,1,true,sd>0?-.62:Math.PI-.62,1.24),dk);pad.material.side=THREE.DoubleSide;jg.add(pad);
+ const lip=new THREE.Mesh(new THREE.BoxGeometry(.012,.05,.012),new THREE.MeshLambertMaterial({color:'#c8281c'}));lip.position.set(.0,0,sd*.058);jg.add(lip);
+ return jg});
+return{xl,zl,cg,jaws,led}});
 /* 製作動畫用的杯子（2 個槽位，對應 S.sk） */
 const LM=(c,o)=>new THREE.MeshLambertMaterial({color:c,transparent:true,opacity:o,depthWrite:false}),PO=[[.026,0,0],[0,.026,0],[-.026,0,0],[0,-.026,0],[.014,.01,1],[-.014,.01,1],[0,-.014,1],[.002,.016,1]];
 STN.shaker.an={bx,hd,CL,rest:restSc,isp,last:performance.now(),sl:[-.3,.3].map(rx=>{const q=new THREE.Group();q.position.set(rx,0,.3);q.visible=false;g.add(q);
@@ -401,7 +409,7 @@ STN.shaker.l.position.y=2.15;
 /* 調茶動畫：杯子滑到對應茶桶下接茶 → 倒牛奶／檸檬汁 → 加珍珠 → 加冰塊 → 滑回取餐位 */
 const TEAC=['#b5471f','#d9b23a'],_c1=new THREE.Color(),_c2=new THREE.Color(),ez=u=>u*u*(3-2*u),cl01=v=>Math.max(0,Math.min(1,v));
 function shakerAnim(){const A=STN.shaker.an;if(!A)return;const t0=performance.now(),dt=Math.min(.1,(t0-A.last)/1000);A.last=t0;
-let anyIce=0,anyOpen=0;const tt=t0/1000,hyT=[1.46,1.46],hdx=[0,0],hdy=[0,0],act=[0,0],sk=(S&&mode==='play'&&S.sk)?S.sk:[],T=SHAKET*(1-.15*((S&&S.up&&S.up.spd)||0)),pour=[0,0,0,0];
+let anyIce=0,anyOpen=0;const tt=t0/1000,hyT=[1.36,1.36],jaw=[0,0],hdx=[0,0],hdy=[0,0],act=[0,0],sk=(S&&mode==='play'&&S.sk)?S.sk:[],T=SHAKET*(1-.15*((S&&S.up&&S.up.spd)||0)),pour=[0,0,0,0];
 A.sl.forEach((o,si)=>{const s=sk[si];if(!s){o.q.visible=false;o.p=0;return}o.q.visible=true;
 const mi=(s.i/10|0)%6,bi=mi===5?1:0,milk=mi===1||mi===2||mi===4,lem=mi===3,pearl=false,bot=milk||lem;
 const tg=s.dn?1:cl01(s.t/T);if(tg<o.p)o.p=tg;o.p+=(tg-o.p)*Math.min(1,dt*8);if(tg-o.p<.004)o.p=tg;const p=o.p;
@@ -414,8 +422,8 @@ else if(ph==='mv'){const e=ez(u);pp=L2([XI,ZI],[hx,hz],e);ly=.28*Math.sin(Math.P
 else if(ph==='out'){const e=ez(u);pp=L2([hx,hz],[o.rx,.3],e);ly=.28*Math.sin(Math.PI*e)}
 x=pp[0];z=pp[1];
 if(ph==='in')lv=0;else if(ph==='tea')lv=u*Lt;else if(ph==='bot')lv=Lt+u*(Lb-Lt);else if(ph==='pl'||ph==='iin')lv=Lb;else if(ph==='ice')lv=Lb+cl01((u-.55)/.3)*(.9-Lb);else lv=.9;
-let ox=0,oy=0;if(ph==='shk'&&si<2){const g1=ez(cl01(u/.1)),rel=ez(cl01((u-.9)/.1)),lift=.07*ez(cl01((u-.1)/.08))*(1-ez(cl01((u-.82)/.08))),sh=u>.18&&u<.82?1:0;
- hyT[si]=1.46-.24*g1*(1-rel);act[si]=u<.995?1:0;oy=lift+sh*.045*Math.sin(tt*30+si*1.3);ox=sh*.006*Math.sin(tt*15+si);hdx[si]=ox;hdy[si]=oy}
+let ox=0,oy=0;if(ph==='shk'&&si<2){const dS=ez(cl01(u/.12)),cl=ez(cl01((u-.12)/.06)),lf=ez(cl01((u-.18)/.07)),lw=ez(cl01((u-.8)/.07)),op=ez(cl01((u-.87)/.06)),rs=ez(cl01((u-.93)/.07)),sh=(u>.25&&u<.8)?1:0;
+ oy=.07*lf*(1-lw)+sh*.045*Math.sin(tt*30+si*1.3);ox=sh*.004*Math.sin(tt*15+si);hyT[si]=1.36-.24*dS*(1-rs)+oy;jaw[si]=cl*(1-op);act[si]=u<.995?1:0;hdx[si]=ox;hdy[si]=0}
 o.q.position.set(x+ox,oy+ly,z);
 const h=.17*lv;o.liq.visible=false;o.liq.scale.y=Math.max(.0001,h);o.liq.position.y=.995+h/2;const top=.995+h;
 let m=0;if(bot){m=ph==='tea'||ph==='in'?0:ph==='bot'?u:1}
@@ -429,7 +437,7 @@ o.ice.forEach((m2,j)=>{const tj=.5+j*.07,X=[-.02,.02,0][j],Z=[.012,-.014,.026][j
 vis=false;m2.visible=vis;m2.position.set(X,yy,Z)});
 if(ph==='iin'||ph==='ice')anyOpen=1;o.sc.visible=ph==='ice';o.scc.forEach(m3=>m3.visible=ph==='ice'&&u>.12&&u<.55);if(ph==='ice'){anyIce=1;const f1=ez(cl01((u-.25)/.2)),f2=ez(cl01((u-.7)/.3)),f=f1*(1-f2),dip=u<.25?Math.sin(Math.PI*u/.25):0,tl=ez(cl01((u-.45)/.1))-ez(cl01((u-.62)/.1));o.sc.position.set(-.11+.15*f,1.04-.01*dip+.25*f+.05*Math.sin(Math.PI*f),-.23+.23*f);o.sc.rotation.z=1.2*tl}
 });
-A.rest.visible=!anyIce;A.isp.o+=((anyOpen?1:0)-A.isp.o)*Math.min(1,dt*5);A.isp.set(A.isp.o);A.CL.forEach((c,i)=>{const y=hyT[i]+hdy[i];c.cg.position.set(c.xl+hdx[i],y,c.zl);c.rod.position.set(c.xl+hdx[i],(1.46+y)/2,c.zl);c.rod.scale.y=Math.max(.001,1.46-y);c.led.material.color.set(act[i]?'#ffb300':'#4caf50')});
+A.rest.visible=!anyIce;A.isp.o+=((anyOpen?1:0)-A.isp.o)*Math.min(1,dt*5);A.isp.set(A.isp.o);A.CL.forEach((c,i)=>{c.cg.position.set(0,hyT[i],c.zl);c.jaws[0].position.z=.05*(1-jaw[i]);c.jaws[1].position.z=-.05*(1-jaw[i]);c.led.material.color.set(act[i]?'#ffb300':'#4caf50')});
 A.hd.forEach((hp,i)=>{hp.rotation.x+=((pour[i]?.7:0)-hp.rotation.x)*Math.min(1,dt*12)})}
 /* 左右推拉式玻璃門（像窗戶：左片滑過右片，露出一半開口） */
 function slidePanels(par,cx,y,cz,W,D){const root=new THREE.Group();root.position.set(cx,y,cz);par.add(root);
